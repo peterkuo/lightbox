@@ -1,14 +1,25 @@
 # webLightbox
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+[Local preview](http://127.0.0.1:43782/) · [Portable HTML](offline.html)
 
-## Offline use
+Use an iPhone, iPad, Android phone, Android tablet or desktop screen as a tracing lightbox. Open the page to start with a white surface. No account or setup is required.
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
+## Tracing
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+1. Lay the original on the screen, then place tracing paper on top. For a digital original, tap **Image** and pick a local photo instead. Drag to move, pinch or use the wheel to zoom. The image tools let you zoom, rotate, fit and clear. With the image focused, arrow keys nudge it and Shift moves it in larger steps.
+2. Adjust the light with the slider. It dims the page from white down to 10%. For more light, raise the device brightness. Set orientation and full screen, where supported, before aligning the paper.
+3. Tap **Lock** to hide the controls and ignore touches on the tracing surface. Hold the small padlock at the top right for one second to unlock, or press Escape. System gestures still work. Keep the page visible. The app requests a screen wake lock where available, but the device may still sleep. Resizing or rotating the display can change the alignment.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally. Analytics are disabled until configured.
+## Offline and privacy
+
+With the page focused, press Ctrl+S or ⌘S, or open **? → Download offline HTML**. Open the downloaded file in a browser that runs JavaScript in local HTML. Download again for updates. The file contains the app and license, with no selected image or preferences.
+
+- On iPhone and iPad, use Safari’s Share menu and choose Add to Home Screen.
+- On Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen.
+
+To use the installed app offline, load it online first and let the browser cache its files. Clearing site data may remove the cache.
+
+Images are decoded locally. Choose a browser-supported raster image such as JPG or PNG. A single frame is kept in memory at up to 4096 pixels on the longest side. Reloading clears it. The app saves only your manual language preference, offers 18 languages and uses English for unsupported primary languages. A URL such as `?lang=zh-TW` overrides the preference for that visit. Analytics are disabled.
 
 ## Development
 
@@ -17,10 +28,20 @@ Use Node.js 22.15+ or 24+ and Git. Run from the project root.
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs
+node tools/preview.mjs 43782
 ```
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+Run `node tools/icons.mjs` to regenerate the PNG icons after changing their design. Commit the generated files and `offline.html` with the source. Use a fresh port or browser profile to avoid stale development caches.
+
+For the optional browser tests, keep the preview running. Use an environment with Playwright and Chromium, or set `CHROME_PATH` to an installed Chrome executable. For a fresh local setup in another terminal, run the following commands.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tools/browser.cjs http://127.0.0.1:43782/
+```
+
+After publication is authorized and the GitHub destination is confirmed, run `node tools/publish.mjs` on a clean main branch. Verify the Pages deployment separately.
 
 ## Author and license
 

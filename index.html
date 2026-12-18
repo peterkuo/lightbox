@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webLightbox — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#efeee9">
+  <meta name="description" content="Turn a phone or tablet into a tracing lightbox. Use plain light or a local image, adjust brightness and lock for tracing. Works offline.">
   <title>webLightbox</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -20,25 +20,74 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <main id="unit">
     <header>
+      <svg class="logo" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="m3 17 11 6 11-6M3 21l11 6 11-6"/>
+        <path d="M2 12 14 5l12 7-12 7Z" fill="#ffcd68"/>
+      </svg>
       <strong dir="ltr">webLightbox</strong>
       <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <label class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+        </svg>
+        <span id="current"></span>
+        <select id="language" data-label="language" aria-label="Language"></select>
+      </label>
+      <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.75 2.75 0 1 1 4 2.5Q12 12 12 13.5M12 16.5v.1"/></svg>
+      </button>
+      <button id="expand" data-label="full" aria-label="Full screen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path id="corners" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+        </svg>
+      </button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div id="plate">
+      <canvas hidden id="picture" tabindex="0" role="img" data-label="move"></canvas>
+    </div>
+    <div class="controls">
+      <button class="key" id="choose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4 18 4-4 2.5 2.5 5.5-6 5 5.5"/></svg>
+        <span data-text="choose">Image</span>
+      </button>
+      <input hidden type="file" id="file" accept="image/*">
+      <div class="dimmer" dir="ltr">
+        <svg class="small" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+        <div class="track"><input type="range" min="10" max="100" value="100" id="light" data-label="light" aria-label="Brightness"></div>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" fill="#ffcd68"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.7 1.7m12.6 12.6L20 20M4 20l1.7-1.7M18.3 5.7 20 4"/>
+        </svg>
+        <output id="percent" for="light">100%</output>
+      </div>
+      <button id="lock" class="key">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+        <span data-text="lock">Lock</span>
+      </button>
+    </div>
+    <div id="edit" hidden dir="ltr">
+      <button id="less" data-label="less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="more" data-label="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="rotate" data-label="rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6m6 0a8 8 0 1 0 0 5"/></svg></button>
+      <button id="fit" data-label="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></svg></button>
+      <button id="remove" data-label="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+    </div>
   </main>
+  <button id="unlock" hidden data-label="hold">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+  </button>
+  <div id="notice" role="status" hidden></div>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button id="close" data-label="close" aria-label="Close">×</button>
     </form>
+    <p data-text="use"></p>
+    <p data-text="move"></p>
+    <p data-text="trace"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webLightbox.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>

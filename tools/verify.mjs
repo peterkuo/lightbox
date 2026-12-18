@@ -13,8 +13,11 @@ test('18 languages, complete labels and primary language fallback', () => {
   for (const [lang, t] of Object.entries(messages)) {
     assert.equal(detectLanguage([lang]),lang);
     for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    for (const [,field] of read('index.html').matchAll(/data-(?:text|label)="([^"]+)"/g)) assert.ok(t[field],field);
   }
+  for (const [,field] of read('app.js').matchAll(/\bt\.(\w+)/g)) assert.ok(messages.en[field],field);
+  assert.equal(detectLanguage(['nl','zh-TW']),'en');
+  assert.equal(detectLanguage(['pt-BR','es-419']),'pt');
   assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
   assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
   assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');

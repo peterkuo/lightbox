@@ -58,3 +58,14 @@ test('cache and home screen assets are local', () => {
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
+
+test('Pages language links, canonical and sitemap agree', () => {
+  const base = 'https://peterkuo.github.io/webLightbox/';
+  const html = read('index.html');
+  const expected = [['x-default', base], ...Object.keys(messages).map(code => [code, base + '?lang=' + code])];
+  assert.ok(html.includes('rel="canonical" href="' + base + '"'));
+  const links = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
+  assert.deepEqual(links.map(match => match.slice(1)).sort(), expected.sort());
+  const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(urls.sort(), expected.map(([,url]) => url).sort());
+});

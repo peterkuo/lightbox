@@ -2,7 +2,7 @@
 
 ## 現況與決策
 
-2026-12-18 在獨立 main 以 webapp-kit 建立，初始版號 v001，尚未設定遠端或發布。使用者要手機與平板優先的臨摹燈箱，有實體工具的安心感，操作極簡。這次未新增跨專案規範，docs/WEBAPP-RULES.md 是建立時的共用快照。產品決策只留本專案。
+2026-12-18 在獨立 main 以 webapp-kit 建立，初始版號 v001，首次發布目的地已確認。使用者要手機與平板優先的臨摹燈箱，有實體工具的安心感，操作極簡。這次未新增跨專案規範，docs/WEBAPP-RULES.md 已同步共用發布規範，正式站驗收後須附可掃描 QR Code。產品決策只留本專案。
 
 - 首頁直接亮白，紙本原稿不用先選模式。底部只有選圖、調光和鎖定。選圖後才顯示縮放、旋轉、符合畫面及清除。調光為 10–100% 畫面明度，最亮仍受裝置設定限制。
 - app.js 以本機圖片的單幀建立畫布，長邊最多 4096 像素。可拖曳、雙指或滾輪縮放、方向鍵微調。只在記憶體保留圖片，重載清除。無效檔保留舊圖。locales.js 的 18 語系沿用共用選擇規則，只儲存 webLightbox.language。
@@ -14,7 +14,7 @@
 
 指令和測試相依見 [README](../README.md)。本機預覽用 `node tools/preview.mjs 43782`，另開終端執行 `node tools/browser.cjs`。修改同版號時用新連接埠或新瀏覽器設定檔避開舊快取。
 
-- `node tools/offline.mjs`、`node --test tools/verify.mjs` 成功，4 項通過。檢查語系欄位、首選回退、單檔同步、授權、快捷鍵和快取資源。
+- `node tools/offline.mjs`、`node --test tools/verify.mjs` 成功，5 項通過。檢查正式網址與網站地圖一致性、語系欄位、首選回退、單檔同步、授權、快捷鍵和快取資源。
 - Windows 無頭 Chrome 159.0.8154.59、Playwright 1.62.1。320×568、360×800、390×844、768×1024、800×1280 及其橫向，加 1366×768 共 11 尺寸 × 18 語系。控制列和說明無水平溢出，切換語言燈面尺寸穩定。另測手選、重載、網址指定、自動、阿拉伯文方向。
 - 模擬觸控驗證單指拖曳、雙指縮放、鎖定時誤觸不移位、短按不解鎖、長按和 Esc 解鎖。另測方向鍵、亮度、旋轉、置中、選圖失敗、清除、全螢幕、模擬安全區及無常亮 API 的提示。
 - Chrome 模擬 Ctrl+S、Meta+S 及點選下載所得檔案與建置檔逐位元組相同。新瀏覽器環境斷網以 file:// 單獨開檔，測語言重載、選圖、鎖定與 MIT 全文。網站已測快取離線重載及恢復連線。
@@ -22,4 +22,6 @@
 
 ## 發布
 
-未推送，未配置統計或驗證。首次發布前確認 GitHub 擁有者、儲存庫、可見性、Pages 來源與網址，補英文 About 和 Website、README 正式連結、語系索引及網站地圖。GoatCounter 站台和 Search Console 資料待確認。查核權利後依共用規範在乾淨 main 執行 `node tools/publish.mjs`。核對本機 HEAD、遠端 main、Pages 對應部署、網站及離線版號和主要操作。
+使用者已確認公開的 [peterkuo/webLightbox](https://github.com/peterkuo/webLightbox)，由 main 根目錄部署至 [正式站](https://peterkuo.github.io/webLightbox/)。v001 發布前已核對授權與商標，README、英文 About 與 Website 使用正式入口。index.html 內含自動入口與 18 語系的 hreflang，site.js 依網址指定語言更新 canonical。sitemap.xml 共 19 個網址。GoatCounter、Search Console 驗證及網站地圖提交尚未配置，勿套用其他專案資料。
+
+在乾淨 main 以 `node tools/publish.mjs` 發布。比對 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 與 `gh api repos/peterkuo/webLightbox/pages/builds/latest` 的提交與狀態。驗收正式入口的機身版號、version.js、離線版與主要操作，回報時用上方已驗收的正式網址產生並解碼核對 QR Code。

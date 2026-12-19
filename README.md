@@ -6,6 +6,10 @@ Browser tabs check for a newer release each time you open or reload the page. In
 
 Use an iPhone, iPad, Android phone, Android tablet or desktop screen as a tracing lightbox. Open the page to start with a white surface. No account or setup is required.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webLightbox/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Tracing
 
 1. Lay the original on the screen, then place tracing paper on top. For a digital original, tap **Image** and pick a local photo instead. Drag to move, pinch or use the wheel to zoom. The image tools let you zoom, rotate, fit and clear. With the image focused, arrow keys nudge it and Shift moves it in larger steps.
@@ -21,7 +25,7 @@ With the page focused, press Ctrl+S or ⌘S, or open **? → Download offline HT
 
 To use the installed app offline, load it online first and let the browser cache its files. Clearing site data may remove the cache.
 
-Images are decoded locally. Choose a browser-supported raster image such as JPG or PNG. A single frame is kept in memory at up to 4096 pixels on the longest side. Reloading clears it. The app saves only your manual language preference, offers 18 languages and uses English for unsupported primary languages. A URL such as `?lang=zh-TW` overrides the preference for that visit. Analytics are disabled. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+Images are decoded locally. Choose a browser-supported raster image such as JPG or PNG. A single frame is kept in memory at up to 4096 pixels on the longest side. Reloading clears it. The app saves only your manual language preference, offers 18 languages and uses English for unsupported primary languages. A URL such as `?lang=zh-TW` overrides the preference for that visit.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 ## Development
 

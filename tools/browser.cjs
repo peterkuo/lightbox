@@ -98,7 +98,8 @@ async function run(browser) {
   await drag();
   assert.deepEqual(await rect(),before);
   assert.ok(await p.isHidden('#edit'));
-  await touch('touchStart',[360,28]);
+  const key = await p.locator('#unlock').boundingBox();
+  await touch('touchStart',[key.x+key.width/2,key.y+key.height/2]);
   await p.waitForTimeout(1100);
   await touch('touchEnd');
   assert.ok(await p.isHidden('#unlock'));

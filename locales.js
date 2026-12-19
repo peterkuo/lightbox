@@ -2,7 +2,8 @@
 
 const messages = {
   "en": {
-    "updates": "The website and Home Screen app update only when you choose. Download the offline HTML first to keep this version.",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "Use the button above to update this installed app.",
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
@@ -37,7 +38,8 @@ const messages = {
     "trace": "Lock before tracing. Hold the lock for 1 second to unlock. System gestures still work. Keep the app visible."
   },
   "zh-TW": {
-    "updates": "網站和主畫面版都由你手動更新。想保留這一版，請在更新前下載離線 HTML。",
+    "browserUpdates": "瀏覽器每次開啟都會自動查版，有新版就更新。",
+    "updates": "安裝版保留目前版本。按上方按鈕才會檢查並安裝新版。",
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
     "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
@@ -72,7 +74,8 @@ const messages = {
     "trace": "對好位置後按「鎖定」，長按鎖頭 1 秒解鎖。系統手勢仍然有效，請讓燈箱留在前景。"
   },
   "zh-CN": {
-    "updates": "网站和主屏幕版都由你手动更新。想保留此版本，请在更新前下载离线 HTML。",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "安装版仅在你按上方按钮时更新。",
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
     "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
@@ -107,7 +110,8 @@ const messages = {
     "trace": "对齐后锁定，长按锁图标 1 秒解锁。系统手势仍然有效，请让应用保持在前台。"
   },
   "ja": {
-    "updates": "ウェブ版とホーム画面のアプリは手動で更新します。今のバージョンを残すには、更新前にオフライン用の HTML をダウンロードしてください。",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は上のボタンで更新します。",
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
@@ -142,7 +146,8 @@ const messages = {
     "trace": "位置を決めてロックします。鍵を1秒長押しすると解除できます。システムのジェスチャは有効です。画面を開いたままにしてください。"
   },
   "ko": {
-    "updates": "웹사이트와 홈 화면 앱은 직접 업데이트합니다. 현재 버전을 보관하려면 업데이트 전에 오프라인 HTML을 다운로드하세요.",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치한 앱은 위 버튼을 눌러 업데이트하세요.",
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
     "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
@@ -177,7 +182,8 @@ const messages = {
     "trace": "위치를 맞추고 잠그세요. 자물쇠를 1초간 누르면 풀립니다. 시스템 제스처는 계속 작동합니다. 앱을 열어 두세요."
   },
   "es": {
-    "updates": "La web y la aplicación de la pantalla de inicio se actualizan manualmente. Para conservar esta versión, descarga el HTML sin conexión antes de actualizar.",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Usa el botón de arriba para actualizar la aplicación instalada.",
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
@@ -212,7 +218,8 @@ const messages = {
     "trace": "Bloquea antes de calcar. Pulsa el candado 1 s para desbloquear. Los gestos del sistema siguen activos. Mantén la aplicación visible."
   },
   "pt": {
-    "updates": "O site e o app na tela inicial são atualizados manualmente. Para guardar esta versão, baixe o HTML offline antes de atualizar.",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Use o botão acima para atualizar o app instalado.",
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
     "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
@@ -247,7 +254,8 @@ const messages = {
     "trace": "Trave antes de traçar. Segure o cadeado por 1 s para destravar. Os gestos do sistema continuam ativos. Mantenha o app visível."
   },
   "fr": {
-    "updates": "Le site et l’application sur l’écran d’accueil se mettent à jour manuellement. Pour conserver cette version, téléchargez le fichier HTML hors ligne avant la mise à jour.",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Utilisez le bouton ci-dessus pour mettre à jour l’application installée.",
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
     "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
@@ -282,7 +290,8 @@ const messages = {
     "trace": "Bloquez avant de décalquer. Maintenez le cadenas 1 s pour déverrouiller. Les gestes système restent actifs. Gardez l’application visible."
   },
   "de": {
-    "updates": "Website und Startbildschirm-App werden manuell aktualisiert. Lade vor dem Update die Offline-HTML-Datei herunter, um diese Version zu behalten.",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Die installierte App wird nur über die Schaltfläche oben aktualisiert.",
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
@@ -317,7 +326,8 @@ const messages = {
     "trace": "Vor dem Abpausen sperren. Zum Entsperren das Schloss 1 Sek. halten. Systemgesten bleiben aktiv. Lass die App im Vordergrund."
   },
   "it": {
-    "updates": "Il sito e l’app sulla schermata Home si aggiornano manualmente. Per conservare questa versione, scarica il file HTML offline prima di aggiornare.",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Usa il pulsante sopra per aggiornare l’app installata.",
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
     "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
@@ -352,7 +362,8 @@ const messages = {
     "trace": "Blocca prima di ricalcare. Tieni premuto il lucchetto per 1 s per sbloccare. I gesti di sistema restano attivi. Tieni l’app in primo piano."
   },
   "ru": {
-    "updates": "Сайт и приложение на главном экране обновляются вручную. Чтобы сохранить эту версию, скачайте автономный HTML-файл до обновления.",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Обновите установленное приложение кнопкой выше.",
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
     "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
@@ -387,7 +398,8 @@ const messages = {
     "trace": "Перед обводкой нажмите замок. Удерживайте его 1 с для разблокировки. Системные жесты остаются активными. Не сворачивайте приложение."
   },
   "tr": {
-    "updates": "Web sitesi ve ana ekrandaki uygulama elle güncellenir. Bu sürümü saklamak için güncellemeden önce çevrimdışı HTML dosyasını indirin.",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı yukarıdaki düğmeyle güncelleyin.",
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
     "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
@@ -422,7 +434,8 @@ const messages = {
     "trace": "Çizmeden önce kilitleyin. Açmak için kilide 1 sn basın. Sistem hareketleri etkin kalır. Uygulamayı ön planda tutun."
   },
   "ar": {
-    "updates": "يُحدَّث الموقع وتطبيق الشاشة الرئيسية يدويًا. للاحتفاظ بهذا الإصدار، نزّل ملف HTML للاستخدام دون اتصال قبل التحديث.",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اضغط على الزر أعلاه.",
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
@@ -457,7 +470,8 @@ const messages = {
     "trace": "اقفل قبل الرسم واضغط على القفل لثانية واحدة لفتحه. تظل إيماءات النظام فعالة. أبقِ التطبيق في الواجهة."
   },
   "hi": {
-    "updates": "वेबसाइट और होम स्क्रीन ऐप को आप खुद अपडेट करते हैं। यह संस्करण रखने के लिए अपडेट से पहले ऑफ़लाइन HTML डाउनलोड करें।",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को ऊपर के बटन से अपडेट करें।",
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
     "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
@@ -492,7 +506,8 @@ const messages = {
     "trace": "ट्रेस करने से पहले लॉक करें। खोलने के लिए ताले को 1 सेकंड दबाएँ। सिस्टम के जेस्चर काम करते रहेंगे। ऐप सामने खुला रखें।"
   },
   "bn": {
-    "updates": "ওয়েবসাইট ও হোম স্ক্রিনের অ্যাপ নিজে আপডেট করুন। এই সংস্করণটি রাখতে আপডেটের আগে অফলাইন HTML ডাউনলোড করুন।",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে উপরের বোতাম চাপুন।",
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
     "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
@@ -527,7 +542,8 @@ const messages = {
     "trace": "আঁকার আগে লক করুন। খুলতে তালা ১ সেকেন্ড চেপে রাখুন। সিস্টেমের অঙ্গভঙ্গি সক্রিয় থাকবে। অ্যাপটি সামনে রাখুন।"
   },
   "id": {
-    "updates": "Situs dan aplikasi di layar utama diperbarui secara manual. Untuk menyimpan versi ini, unduh HTML offline sebelum memperbarui.",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Perbarui aplikasi terinstal dengan tombol di atas.",
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
     "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
@@ -562,7 +578,8 @@ const messages = {
     "trace": "Kunci sebelum menjiplak. Tahan gembok 1 detik untuk membuka. Gestur sistem tetap aktif. Biarkan aplikasi di latar depan."
   },
   "vi": {
-    "updates": "Bạn tự cập nhật trang web và ứng dụng trên màn hình chính. Để giữ phiên bản này, hãy tải tệp HTML ngoại tuyến trước khi cập nhật.",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Dùng nút phía trên để cập nhật ứng dụng đã cài.",
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
@@ -597,7 +614,8 @@ const messages = {
     "trace": "Khóa trước khi đồ hình. Giữ ổ khóa 1 giây để mở. Cử chỉ hệ thống vẫn hoạt động. Hãy giữ ứng dụng trên màn hình."
   },
   "th": {
-    "updates": "เว็บไซต์และแอปบนหน้าจอโฮมต้องอัปเดตด้วยตนเอง หากต้องการเก็บเวอร์ชันนี้ไว้ ให้ดาวน์โหลดไฟล์ HTML แบบออฟไลน์ก่อนอัปเดต",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "กดปุ่มด้านบนเพื่ออัปเดตแอปที่ติดตั้ง",
     "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
     "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",

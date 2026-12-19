@@ -1,6 +1,6 @@
 {
-  "name": "webLightbox",
-  "short_name": "webLightbox",
+  "name": "Lightbox",
+  "short_name": "Lightbox",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }

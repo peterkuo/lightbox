@@ -1,6 +1,8 @@
 # webLightbox
 
-[Open webLightbox](https://peterkuo.github.io/webLightbox/) · [Portable HTML](https://peterkuo.github.io/webLightbox/offline.html)
+[Open webLightbox](https://peterkuo.github.io/webLightbox/) · [Portable HTML](https://peterkuo.github.io/webLightbox/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+
+After the first successful cache, use **? → Check for updates and install** to get a newer version. Reopening the site or Home Screen app keeps the installed version until you request an update. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
 Use an iPhone, iPad, Android phone, Android tablet or desktop screen as a tracing lightbox. Open the page to start with a white surface. No account or setup is required.
 

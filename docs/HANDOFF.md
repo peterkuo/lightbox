@@ -1,5 +1,9 @@
 # webLightbox 接手紀錄
 
+## v009 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v006 正式站瀏覽統計
 
 - 使用 taione 的 GoatCounter，限定正式站 /webLightbox/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
@@ -21,9 +25,9 @@
 - 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
 - 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v003，沿用 https://peterkuo.github.io/webLightbox/ 的 main 根目錄部署。
 
-## 手動更新與頂端檢查
+## 舊版手動更新與頂端檢查（歷史紀錄）
 
-本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。當時首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
 
 Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
 
@@ -35,7 +39,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 - app.js 以本機圖片的單幀建立畫布，長邊最多 4096 像素。可拖曳、雙指或滾輪縮放、方向鍵微調。只在記憶體保留圖片，重載清除。無效檔保留舊圖。locales.js 的 18 語系沿用共用選擇規則，只儲存 webLightbox.language。
 - 鎖定時只隱藏控制列並保留版面基準，外框改為同亮度。放大後超出螢幕的部分由 main 裁切，避免行動瀏覽器擴大視窗並推走解鎖鍵。長按右上鎖頭 1 秒或按 Esc 解鎖。鎖定時請求常亮，前景恢復時重試，失敗會提示。系統手勢仍生效，旋轉裝置或改變視窗會重新計算圖像尺寸，請先定好方向。
 - index.html、style.css 管理外觀與安全區。工具列維持原位，圖片工具浮在下緣，鎖定後隱藏。圖示程式和權利紀錄見 tools/icons.mjs、[RIGHTS.md](RIGHTS.md)。
-- version.js 提供手動查版依據。site.js 註冊網站快取，download.js 將 Ctrl+S、⌘S 導向問號內的下載連結。offline.html 由原始碼建置，包含 MIT 全文，無網路相依。更新後須重建並提交。
+- version.js 提供自動與手動查版依據。site.js 註冊網站快取，download.js 將 Ctrl+S、⌘S 導向問號內的下載連結。offline.html 由原始碼建置，包含 MIT 全文，無網路相依。更新後須重建並提交。
 
 ## 驗證
 

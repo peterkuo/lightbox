@@ -56,3 +56,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 使用者已確認公開的 [peterkuo/webLightbox](https://github.com/peterkuo/webLightbox)，由 main 根目錄部署至 [正式站](https://peterkuo.github.io/webLightbox/)。v001 發布前已核對授權與商標，README、英文 About 與 Website 使用正式入口。index.html 內含自動入口與 18 語系的 hreflang，site.js 依網址指定語言更新 canonical。sitemap.xml 共 19 個網址。GoatCounter、Search Console 驗證及網站地圖提交尚未配置，勿套用其他專案資料。
 
 在乾淨 main 以 `node tools/publish.mjs` 發布。比對 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 與 `gh api repos/peterkuo/webLightbox/pages/builds/latest` 的提交與狀態。驗收正式入口的機身版號、version.js、離線版與主要操作，回報時用上方已驗收的正式網址產生並解碼核對 QR Code。
+
+## v010 · 直接更名
+
+- webLightbox 移至 [lightbox](https://peterkuo.github.io/lightbox/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

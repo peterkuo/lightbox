@@ -62,7 +62,7 @@ test('cache and home screen assets are local', () => {
 });
 
 test('Pages language links, canonical and sitemap agree', () => {
-  const base = 'https://peterkuo.github.io/webLightbox/';
+  const base = 'https://peterkuo.github.io/lightbox/';
   const html = read('index.html');
   const expected = [['x-default', base], ...Object.keys(messages).map(code => [code, base + '?lang=' + code])];
   assert.ok(html.includes('rel="canonical" href="' + base + '"'));
@@ -160,7 +160,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webLightbox/';
+  const entry = 'https://peterkuo.github.io/lightbox/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -185,13 +185,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webLightbox/');
-    assert.equal(u.searchParams.get('t'),'webLightbox');
+    assert.equal(u.searchParams.get('p'),'/lightbox/');
+    assert.equal(u.searchParams.get('t'),'lightbox');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webLightbox/index.html','http://localhost/webLightbox/',
-    'https://example.org/webLightbox/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///lightbox/index.html','http://localhost/lightbox/',
+    'https://example.org/lightbox/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);

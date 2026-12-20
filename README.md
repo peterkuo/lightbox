@@ -1,6 +1,6 @@
-# webLightbox
+# Lightbox
 
-[Open webLightbox](https://peterkuo.github.io/webLightbox/) · [Portable HTML](https://peterkuo.github.io/webLightbox/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+[Open Lightbox](https://peterkuo.github.io/lightbox/) · [Portable HTML](https://peterkuo.github.io/lightbox/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
@@ -8,7 +8,7 @@ Use an iPhone, iPad, Android phone, Android tablet or desktop screen as a tracin
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webLightbox/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/lightbox/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Tracing
 

@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#efeee9">
+  <meta name="description" content="Turn a phone or tablet into a tracing lightbox. Use plain light or a local image, adjust brightness and lock for tracing. Works offline.">
+  <title>webLightbox</title>
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+:root {
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #363732;
+  background: #efeee9;
+  --edge: clamp(10px, 2vmin, 22px);
+  --foot: clamp(78px, 10vmin, 102px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --shade: 100%;
+}
+body { margin: 0; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+button, select, input { font: inherit; cursor: pointer; color: inherit; }
+button, .language {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0;
+  touch-action: manipulation;
+}
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+button:focus-visible, .language:focus-within, input:focus-visible, a:focus-visible, canvas:focus-visible {
+  outline: 3px solid #98600e;
+  outline-offset: -3px;
+}
+@media (hover:hover) { button:hover, .language:hover { background-color: #0000000a; } }
+button:active { background-color: #0001; }
+main {
+  overflow: hidden;
+  overflow: clip;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: clamp(56px, 7.5vmin, 76px) minmax(0, 1fr) var(--foot);
+  grid-template-columns: minmax(0, 1fr);
+  padding: env(safe-area-inset-top) max(env(safe-area-inset-right), var(--edge)) var(--bottom) max(env(safe-area-inset-left), var(--edge));
+  background: linear-gradient(#f5f4ef, #ebeae4 55%, #f1f0eb);
+  box-shadow: inset 0 1px 0 white, inset 0 -2px 3px #43380b13;
+}
+header, form, .controls, .dimmer, #edit { display: flex; align-items: center; }
+header { gap: 4px; padding-inline-start: 6px; }
+.logo { width: 28px; height: 28px; margin: -4px 5px 0 0; }
+strong { font-size: 18px; letter-spacing: -.6px; font-weight: 650; }
+#version { color: #706f67; font-size: 12px; font-variant-numeric: tabular-nums; margin-inline-start: 5px; }
+.language { margin-inline-start: auto; gap: 7px; font-size: 14px; position: relative; padding: 0 10px; }
+.language svg { width: 20px; }
+select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
+#plate {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  background: white;
+  filter: brightness(var(--shade));
+  border-radius: clamp(12px, 2vmin, 24px);
+  box-shadow: 0 0 0 1px #bdbcb2, 0 2px 1px 1px #fff, inset 0 2px 6px #47463922;
+}
+canvas { position: absolute; left: 50%; top: 50%; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.controls {
+  justify-self: center;
+  width: min(100%, 790px);
+  padding-inline: 4px;
+  gap: clamp(12px, 4vw, 56px);
+}
+.key {
+  min-width: 0;
+  flex: 0 0 clamp(102px, 17%, 130px);
+  gap: 9px;
+  height: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  background: linear-gradient(#fff, #f7f6f2);
+  border: 1px solid #cac9c1;
+  border-radius: 15px;
+  box-shadow: 0 2px 0 #c9c7be, 0 4px 7px #28220912;
+}
+.key:active { translate: 0 2px; box-shadow: none !important; }
+#lock {
+  color: white;
+  background: linear-gradient(#484944, #32332f);
+  border-color: #2f302d;
+  box-shadow: inset 0 1px #ffffff20, 0 2px 0 #22231f, 0 4px 8px #28220925;
+}
+#lock:focus-visible { outline-color: #ffcd68; }
+.dimmer { min-width: 0; flex: 1; gap: clamp(8px, 1.7vw, 18px); }
+.small { width: 16px; height: 16px; }
+output { font-size: 14px; font-variant-numeric: tabular-nums; width: 4.5ch; text-align: right; }
+.track { position: relative; flex: 1; height: 48px; }
+.track::before {
+  content: "";
+  position: absolute;
+  inset: 36px 14px auto;
+  height: 4px;
+  background: repeating-linear-gradient(to right, #b5b4ac 0 1px, transparent 1px 5%);
+}
+input {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  background: linear-gradient(to right, #e8ac3b var(--fill, 100%), #cecec6 0) center/100% 6px no-repeat;
+  border: 0;
+  border-radius: 8px;
+  margin: 0;
+  touch-action: none;
+  display: block;
+}
+input::-webkit-slider-thumb {
+  appearance: none;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid #bbb9ad;
+  box-shadow: inset 0 1px 2px white, 0 2px 4px #362f1940;
+  background: linear-gradient(155deg, #fff 25%, #e9e7de);
+}
+input::-moz-range-thumb { width: 28px; height: 28px; background: white; border: 1px solid #bbb9ad; border-radius: 50%; }
+#edit, #notice, #unlock { position: fixed; }
+#edit {
+  bottom: calc(var(--foot) + var(--bottom) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f8f7f2f5;
+  padding: 2px;
+  border-radius: 16px;
+  box-shadow: 0 2px 14px #0002, 0 0 0 1px #0001;
+}
+#remove { margin-left: 7px; border-left: 1px solid #d9d8d1; border-radius: 0 14px 14px 0; }
+.locked, .locked body { touch-action: none; }
+.locked main { background: var(--paper); box-shadow: none; touch-action: none; }
+.locked header, .locked .controls, .locked #edit { visibility: hidden; }
+.locked #plate { overflow: visible; border-radius: 0; box-shadow: none; pointer-events: none; }
+#unlock {
+  top: calc(env(safe-area-inset-top) + 6px);
+  right: max(env(safe-area-inset-right), 6px);
+  background: #eeeeea;
+  color: #24241e;
+  border-radius: 50%;
+  opacity: .4;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#unlock:focus-visible, #unlock:active { opacity: 1; }
+#unlock.holding { opacity: 1; animation: hold 1s linear forwards; }
+@keyframes hold { from { box-shadow: inset 0 0 #ffcd68; } to { box-shadow: inset 0 -44px #ffcd68; } }
+#notice {
+  top: calc(env(safe-area-inset-top) + 62px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(85%, 28rem);
+  padding: 12px 20px;
+  background: #30312df2;
+  color: white;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 15px;
+  pointer-events: none;
+}
+dialog {
+  padding: 0 24px 22px;
+  border: none;
+  border-radius: 22px;
+  background: #faf9f5;
+  color: inherit;
+  width: min(92%, 440px);
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  user-select: text;
+  -webkit-user-select: text;
+}
+dialog::backdrop { background: #21221e66; }
+form { position: sticky; top: 0; background: inherit; justify-content: space-between; padding-top: 10px; }
+h2 { margin: 0; font-size: 20px; }
+#close { font-size: 25px; margin-inline-end: -10px; }
+h3 { font-size: 15px; margin-bottom: 4px; }
+p { margin: 6px 0 16px; }
+a { color: #755118; text-underline-offset: .2em; }
+#offline { display: block; border-top: 1px solid #deddd4; padding: 16px 0 4px; }
+footer { color: #62635c; font-size: 14px; }
+pre { white-space: pre-wrap; }
+@media (max-width: 660px) {
+  header { gap: 0; }
+  .language { padding: 0; }
+  #current, .small { display: none; }
+  .controls { gap: 12px; }
+  .key { flex-basis: 92px; gap: 5px; font-size: 14px; height: 46px; }
+  .key svg { width: 19px; }
+  .dimmer { gap: 6px; }
+  output { font-size: 13px; }
+  .dimmer svg { width: 18px; }
+}
+@media (max-width: 540px) {
+  .controls { gap: 10px; }
+  .key { flex-basis: 66px; flex-direction: column; height: 56px; gap: 2px; font-size: 12px; }
+  .key svg { width: 21px; }
+  .key span { max-width: 100%; line-height: 1.15; overflow-wrap: anywhere; }
+  .dimmer { gap: 7px; }
+}
+@media (max-width: 365px) {
+  .logo { width: 22px; }
+  strong { font-size: 15px; }
+  #version { font-size: 10px; }
+  .dimmer svg { display: none; }
+  .controls { padding: 0; }
+}
+@media (max-height: 500px) {
+  :root { --foot: 60px; --edge: 8px; }
+  main { grid-template-rows: 44px minmax(0, 1fr) var(--foot); }
+  .key { height: 46px; }
+  #edit { bottom: calc(var(--foot) + var(--bottom) + 4px); }
+}
+</style>
+</head>
+<body>
+  <main id="unit">
+    <header>
+      <svg class="logo" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="m3 17 11 6 11-6M3 21l11 6 11-6"/>
+        <path d="M2 12 14 5l12 7-12 7Z" fill="#ffcd68"/>
+      </svg>
+      <strong dir="ltr">webLightbox</strong>
+      <small id="version" dir="ltr"></small>
+      <label class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+        </svg>
+        <span id="current"></span>
+        <select id="language" data-label="language" aria-label="Language"></select>
+      </label>
+      <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.75 2.75 0 1 1 4 2.5Q12 12 12 13.5M12 16.5v.1"/></svg>
+      </button>
+      <button id="expand" data-label="full" aria-label="Full screen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path id="corners" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+        </svg>
+      </button>
+    </header>
+    <div id="plate">
+      <canvas hidden id="picture" tabindex="0" role="img" data-label="move"></canvas>
+    </div>
+    <div class="controls">
+      <button class="key" id="choose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4 18 4-4 2.5 2.5 5.5-6 5 5.5"/></svg>
+        <span data-text="choose">Image</span>
+      </button>
+      <input hidden type="file" id="file" accept="image/*">
+      <div class="dimmer" dir="ltr">
+        <svg class="small" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+        <div class="track"><input type="range" min="10" max="100" value="100" id="light" data-label="light" aria-label="Brightness"></div>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" fill="#ffcd68"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.7 1.7m12.6 12.6L20 20M4 20l1.7-1.7M18.3 5.7 20 4"/>
+        </svg>
+        <output id="percent" for="light">100%</output>
+      </div>
+      <button id="lock" class="key">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+        <span data-text="lock">Lock</span>
+      </button>
+    </div>
+    <div id="edit" hidden dir="ltr">
+      <button id="less" data-label="less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="more" data-label="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="rotate" data-label="rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6m6 0a8 8 0 1 0 0 5"/></svg></button>
+      <button id="fit" data-label="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></svg></button>
+      <button id="remove" data-label="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+    </div>
+  </main>
+  <button id="unlock" hidden data-label="hold">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+  </button>
+  <div id="notice" role="status" hidden></div>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" data-label="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="use"></p>
+    <p data-text="move"></p>
+    <p data-text="trace"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "choose": "Image",
+    "lock": "Lock",
+    "light": "Brightness",
+    "full": "Full screen",
+    "less": "Zoom out",
+    "more": "Zoom in",
+    "rotate": "Rotate 90°",
+    "fit": "Fit to screen",
+    "hold": "Hold the lock for 1 second to unlock",
+    "sleep": "The screen may sleep.",
+    "device": "For more light, raise device brightness.",
+    "invalid": "Try a JPG or PNG image.",
+    "unavailable": "Full screen unavailable.",
+    "use": "Place your original on the light, then cover it with paper. The slider dims the page. For more light, raise device brightness.",
+    "move": "Or choose an image. Drag to move and pinch to zoom. It stays on this device and disappears on reload.",
+    "trace": "Lock before tracing. Hold the lock for 1 second to unlock. System gestures still work. Keep the app visible."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "choose": "選圖",
+    "lock": "鎖定",
+    "light": "亮度",
+    "full": "全螢幕",
+    "less": "縮小",
+    "more": "放大",
+    "rotate": "旋轉 90°",
+    "fit": "置中並符合畫面",
+    "hold": "長按鎖頭 1 秒解鎖",
+    "sleep": "螢幕可能會自動熄滅。",
+    "device": "需要更亮時，請調高裝置亮度。",
+    "invalid": "無法開啟，請試用 JPG 或 PNG 圖片。",
+    "unavailable": "無法進入全螢幕。",
+    "use": "把原稿平放在亮面上，再覆上描圖紙。滑桿可以調暗畫面，若要更亮，請調高裝置亮度。",
+    "move": "也可以選圖，用一指移動、兩指縮放。圖片只留在裝置上，重新載入就會清除。",
+    "trace": "對好位置後按「鎖定」，長按鎖頭 1 秒解鎖。系統手勢仍然有效，請讓燈箱留在前景。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "choose": "选图",
+    "lock": "锁定",
+    "light": "亮度",
+    "full": "全屏",
+    "less": "缩小",
+    "more": "放大",
+    "rotate": "旋转 90°",
+    "fit": "居中适应屏幕",
+    "hold": "长按锁图标 1 秒解锁",
+    "sleep": "屏幕可能自动关闭。",
+    "device": "需要更亮时，请调高设备亮度。",
+    "invalid": "无法打开，请尝试 JPG 或 PNG 图片。",
+    "unavailable": "无法全屏。",
+    "use": "把原稿放在亮面上，再盖上描图纸。滑块可以调暗画面，若要更亮，请调高设备亮度。",
+    "move": "也可以选图，单指移动、双指缩放。图片只留在设备上，刷新后清除。",
+    "trace": "对齐后锁定，长按锁图标 1 秒解锁。系统手势仍然有效，请让应用保持在前台。"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "choose": "画像",
+    "lock": "ロック",
+    "light": "明るさ",
+    "full": "全画面",
+    "less": "縮小",
+    "more": "拡大",
+    "rotate": "90°回転",
+    "fit": "画面に合わせる",
+    "hold": "鍵を1秒長押しして解除",
+    "sleep": "画面が消えることがあります。",
+    "device": "さらに明るくするには端末の輝度を上げてください。",
+    "invalid": "JPG または PNG をお試しください。",
+    "unavailable": "全画面は利用できません。",
+    "use": "光る面に原稿を置き、その上に紙を重ねます。スライダーで暗くできます。もっと明るくするには端末の輝度を上げます。",
+    "move": "画像を選んで指で移動し、2本指で拡大縮小できます。画像は端末内だけで処理され、再読み込みで消えます。",
+    "trace": "位置を決めてロックします。鍵を1秒長押しすると解除できます。システムのジェスチャは有効です。画面を開いたままにしてください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "choose": "사진",
+    "lock": "잠금",
+    "light": "밝기",
+    "full": "전체 화면",
+    "less": "축소",
+    "more": "확대",
+    "rotate": "90° 회전",
+    "fit": "화면에 맞춤",
+    "hold": "자물쇠를 1초간 눌러 잠금 해제",
+    "sleep": "화면이 꺼질 수 있습니다.",
+    "device": "더 밝게 하려면 기기 밝기를 높이세요.",
+    "invalid": "JPG 또는 PNG를 사용해 보세요.",
+    "unavailable": "전체 화면을 사용할 수 없습니다.",
+    "use": "밝은 화면에 원본을 놓고 그 위에 종이를 올리세요. 슬라이더로 어둡게 할 수 있습니다. 더 밝게 하려면 기기 밝기를 높이세요.",
+    "move": "사진을 선택해 손가락으로 옮기거나 두 손가락으로 확대 및 축소하세요. 사진은 기기 안에서만 처리되며 새로고침하면 사라집니다.",
+    "trace": "위치를 맞추고 잠그세요. 자물쇠를 1초간 누르면 풀립니다. 시스템 제스처는 계속 작동합니다. 앱을 열어 두세요."
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "choose": "Imagen",
+    "lock": "Bloquear",
+    "light": "Brillo",
+    "full": "Pantalla completa",
+    "less": "Alejar",
+    "more": "Acercar",
+    "rotate": "Girar 90°",
+    "fit": "Ajustar",
+    "hold": "Mantén pulsado el candado 1 s para desbloquear",
+    "sleep": "La pantalla podría apagarse.",
+    "device": "Para más luz, sube el brillo del dispositivo.",
+    "invalid": "Prueba una imagen JPG o PNG.",
+    "unavailable": "Pantalla completa no disponible.",
+    "use": "Coloca el original sobre la luz y cúbrelo con papel. El deslizador atenúa la luz. Para más luz, sube el brillo del dispositivo.",
+    "move": "También puedes elegir una imagen. Arrastra para moverla y pellizca para ampliar. Se queda en el dispositivo y se borra al recargar.",
+    "trace": "Bloquea antes de calcar. Pulsa el candado 1 s para desbloquear. Los gestos del sistema siguen activos. Mantén la aplicación visible."
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "choose": "Imagem",
+    "lock": "Travar",
+    "light": "Brilho",
+    "full": "Tela cheia",
+    "less": "Diminuir",
+    "more": "Ampliar",
+    "rotate": "Girar 90°",
+    "fit": "Ajustar",
+    "hold": "Segure o cadeado por 1 s para destravar",
+    "sleep": "A tela pode apagar.",
+    "device": "Para mais luz, aumente o brilho do aparelho.",
+    "invalid": "Tente uma imagem JPG ou PNG.",
+    "unavailable": "Tela cheia indisponível.",
+    "use": "Ponha o original sobre a luz e cubra com papel. O controle reduz a luz. Para mais luz, aumente o brilho do aparelho.",
+    "move": "Ou escolha uma imagem. Arraste para mover e use dois dedos para ampliar. Ela fica no aparelho e desaparece ao recarregar.",
+    "trace": "Trave antes de traçar. Segure o cadeado por 1 s para destravar. Os gestos do sistema continuam ativos. Mantenha o app visível."
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "choose": "Image",
+    "lock": "Bloquer",
+    "light": "Luminosité",
+    "full": "Plein écran",
+    "less": "Réduire",
+    "more": "Agrandir",
+    "rotate": "Pivoter de 90°",
+    "fit": "Ajuster",
+    "hold": "Maintenez le cadenas 1 s pour déverrouiller",
+    "sleep": "L’écran peut s’éteindre.",
+    "device": "Pour plus de lumière, augmentez la luminosité de l’appareil.",
+    "invalid": "Essayez une image JPG ou PNG.",
+    "unavailable": "Plein écran indisponible.",
+    "use": "Posez l’original sur la surface éclairée et couvrez-le de papier. Le curseur atténue la lumière. Pour plus de lumière, augmentez la luminosité de l’appareil.",
+    "move": "Ou choisissez une image. Faites-la glisser et pincez pour zoomer. Elle reste sur cet appareil et disparaît au rechargement.",
+    "trace": "Bloquez avant de décalquer. Maintenez le cadenas 1 s pour déverrouiller. Les gestes système restent actifs. Gardez l’application visible."
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "choose": "Bild",
+    "lock": "Sperren",
+    "light": "Helligkeit",
+    "full": "Vollbild",
+    "less": "Verkleinern",
+    "more": "Vergrößern",
+    "rotate": "Um 90° drehen",
+    "fit": "Einpassen",
+    "hold": "Zum Entsperren das Schloss 1 Sek. halten",
+    "sleep": "Der Bildschirm kann sich ausschalten.",
+    "device": "Für mehr Licht die Gerätehelligkeit erhöhen.",
+    "invalid": "Bitte JPG oder PNG versuchen.",
+    "unavailable": "Vollbild nicht verfügbar.",
+    "use": "Lege die Vorlage auf die Leuchtfläche und Papier darüber. Der Regler dimmt das Licht. Für mehr Licht die Gerätehelligkeit erhöhen.",
+    "move": "Oder wähle ein Bild. Ziehe zum Verschieben und zoome mit zwei Fingern. Das Bild bleibt auf dem Gerät und verschwindet beim Neuladen.",
+    "trace": "Vor dem Abpausen sperren. Zum Entsperren das Schloss 1 Sek. halten. Systemgesten bleiben aktiv. Lass die App im Vordergrund."
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "choose": "Foto",
+    "lock": "Blocca",
+    "light": "Luminosità",
+    "full": "Schermo intero",
+    "less": "Riduci",
+    "more": "Ingrandisci",
+    "rotate": "Ruota di 90°",
+    "fit": "Adatta",
+    "hold": "Tieni premuto il lucchetto per 1 s per sbloccare",
+    "sleep": "Lo schermo potrebbe spegnersi.",
+    "device": "Per più luce, aumenta la luminosità del dispositivo.",
+    "invalid": "Prova un’immagine JPG o PNG.",
+    "unavailable": "Schermo intero non disponibile.",
+    "use": "Posa l’originale sulla luce e coprilo con un foglio. Il cursore attenua la luce. Per più luce, aumenta la luminosità del dispositivo.",
+    "move": "Oppure scegli un’immagine. Trascina per spostarla e usa due dita per lo zoom. Rimane sul dispositivo e scompare alla ricarica della pagina.",
+    "trace": "Blocca prima di ricalcare. Tieni premuto il lucchetto per 1 s per sbloccare. I gesti di sistema restano attivi. Tieni l’app in primo piano."
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "choose": "Фото",
+    "lock": "Замок",
+    "light": "Яркость",
+    "full": "Во весь экран",
+    "less": "Уменьшить",
+    "more": "Увеличить",
+    "rotate": "Повернуть на 90°",
+    "fit": "Вписать",
+    "hold": "Удерживайте замок 1 с для разблокировки",
+    "sleep": "Экран может погаснуть.",
+    "device": "Для усиления света увеличьте яркость устройства.",
+    "invalid": "Попробуйте JPG или PNG.",
+    "unavailable": "Полноэкранный режим недоступен.",
+    "use": "Положите оригинал на светлую поверхность и накройте бумагой. Ползунок приглушает свет. Чтобы усилить свет, увеличьте яркость устройства.",
+    "move": "Или выберите фото. Перетаскивайте его и меняйте масштаб двумя пальцами. Оно остаётся на устройстве и исчезает при перезагрузке страницы.",
+    "trace": "Перед обводкой нажмите замок. Удерживайте его 1 с для разблокировки. Системные жесты остаются активными. Не сворачивайте приложение."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "choose": "Görsel",
+    "lock": "Kilitle",
+    "light": "Parlaklık",
+    "full": "Tam ekran",
+    "less": "Uzaklaştır",
+    "more": "Yakınlaştır",
+    "rotate": "90° döndür",
+    "fit": "Ekrana sığdır",
+    "hold": "Açmak için kilide 1 sn basın",
+    "sleep": "Ekran kapanabilir.",
+    "device": "Daha fazla ışık için cihaz parlaklığını artırın.",
+    "invalid": "JPG veya PNG deneyin.",
+    "unavailable": "Tam ekran kullanılamıyor.",
+    "use": "Orijinali ışıklı yüzeye koyup üzerine kâğıt yerleştirin. Kaydırıcı ışığı azaltır. Daha fazla ışık için cihaz parlaklığını artırın.",
+    "move": "Veya bir görsel seçin. Sürükleyerek taşıyın, iki parmakla boyutlandırın. Görsel cihazda kalır ve sayfa yenilenince silinir.",
+    "trace": "Çizmeden önce kilitleyin. Açmak için kilide 1 sn basın. Sistem hareketleri etkin kalır. Uygulamayı ön planda tutun."
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "choose": "صورة",
+    "lock": "قفل",
+    "light": "السطوع",
+    "full": "ملء الشاشة",
+    "less": "تصغير",
+    "more": "تكبير",
+    "rotate": "تدوير ٩٠°",
+    "fit": "ملاءمة الشاشة",
+    "hold": "اضغط على القفل لثانية واحدة لفتحه",
+    "sleep": "قد تنطفئ الشاشة.",
+    "device": "لمزيد من الضوء ارفع سطوع الجهاز.",
+    "invalid": "جرّب صورة JPG أو PNG.",
+    "unavailable": "ملء الشاشة غير متاح.",
+    "use": "ضع الأصل فوق السطح المضيء وغطّه بورقة. يخفف شريط التمرير الضوء. لمزيد من الضوء ارفع سطوع الجهاز.",
+    "move": "أو اختر صورة واسحبها لتحريكها واستخدم إصبعين لتكبيرها. تبقى على الجهاز وتختفي عند إعادة تحميل الصفحة.",
+    "trace": "اقفل قبل الرسم واضغط على القفل لثانية واحدة لفتحه. تظل إيماءات النظام فعالة. أبقِ التطبيق في الواجهة."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "choose": "चित्र",
+    "lock": "लॉक",
+    "light": "चमक",
+    "full": "पूरी स्क्रीन",
+    "less": "छोटा करें",
+    "more": "बड़ा करें",
+    "rotate": "90° घुमाएँ",
+    "fit": "स्क्रीन में फ़िट करें",
+    "hold": "खोलने के लिए ताले को 1 सेकंड दबाएँ",
+    "sleep": "स्क्रीन बंद हो सकती है।",
+    "device": "अधिक रोशनी के लिए डिवाइस की चमक बढ़ाएँ।",
+    "invalid": "JPG या PNG आज़माएँ।",
+    "unavailable": "पूरी स्क्रीन उपलब्ध नहीं है।",
+    "use": "मूल चित्र को रोशनी पर रखें और उसके ऊपर कागज़ रखें। स्लाइडर रोशनी घटाता है। अधिक रोशनी के लिए डिवाइस की चमक बढ़ाएँ।",
+    "move": "या चित्र चुनें। खींचकर खिसकाएँ और दो उँगलियों से आकार बदलें। चित्र इसी डिवाइस पर रहता है और पेज फिर लोड करने पर हट जाता है।",
+    "trace": "ट्रेस करने से पहले लॉक करें। खोलने के लिए ताले को 1 सेकंड दबाएँ। सिस्टम के जेस्चर काम करते रहेंगे। ऐप सामने खुला रखें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "choose": "ছবি",
+    "lock": "লক",
+    "light": "উজ্জ্বলতা",
+    "full": "পূর্ণ পর্দা",
+    "less": "ছোট করুন",
+    "more": "বড় করুন",
+    "rotate": "৯০° ঘোরান",
+    "fit": "পর্দায় মেলান",
+    "hold": "খুলতে তালা ১ সেকেন্ড চেপে রাখুন",
+    "sleep": "পর্দা বন্ধ হতে পারে।",
+    "device": "আরও আলোর জন্য ডিভাইসের উজ্জ্বলতা বাড়ান।",
+    "invalid": "JPG বা PNG দিয়ে চেষ্টা করুন।",
+    "unavailable": "পূর্ণ পর্দা পাওয়া যাচ্ছে না।",
+    "use": "আলোর ওপর মূল ছবি রেখে কাগজ দিয়ে ঢাকুন। স্লাইডার আলো কমায়। আরও আলোর জন্য ডিভাইসের উজ্জ্বলতা বাড়ান।",
+    "move": "অথবা ছবি বাছুন। টেনে সরান ও দুই আঙুলে আকার বদলান। ছবি ডিভাইসেই থাকে এবং পেজ আবার লোড করলে মুছে যায়।",
+    "trace": "আঁকার আগে লক করুন। খুলতে তালা ১ সেকেন্ড চেপে রাখুন। সিস্টেমের অঙ্গভঙ্গি সক্রিয় থাকবে। অ্যাপটি সামনে রাখুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "choose": "Foto",
+    "lock": "Kunci",
+    "light": "Kecerahan",
+    "full": "Layar penuh",
+    "less": "Perkecil",
+    "more": "Perbesar",
+    "rotate": "Putar 90°",
+    "fit": "Sesuaikan",
+    "hold": "Tahan gembok 1 detik untuk membuka",
+    "sleep": "Layar mungkin mati.",
+    "device": "Untuk lebih terang, naikkan kecerahan perangkat.",
+    "invalid": "Coba gambar JPG atau PNG.",
+    "unavailable": "Layar penuh tidak tersedia.",
+    "use": "Letakkan gambar asli di atas cahaya dan tutup dengan kertas. Penggeser meredupkan cahaya. Untuk lebih terang, naikkan kecerahan perangkat.",
+    "move": "Atau pilih foto. Geser untuk memindahkan dan cubit untuk mengubah ukuran. Foto tetap di perangkat dan hilang saat halaman dimuat ulang.",
+    "trace": "Kunci sebelum menjiplak. Tahan gembok 1 detik untuk membuka. Gestur sistem tetap aktif. Biarkan aplikasi di latar depan."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "choose": "Ảnh",
+    "lock": "Khóa",
+    "light": "Độ sáng",
+    "full": "Toàn màn hình",
+    "less": "Thu nhỏ",
+    "more": "Phóng to",
+    "rotate": "Xoay 90°",
+    "fit": "Vừa màn hình",
+    "hold": "Giữ ổ khóa 1 giây để mở khóa",
+    "sleep": "Màn hình có thể tắt.",
+    "device": "Muốn sáng hơn, hãy tăng độ sáng thiết bị.",
+    "invalid": "Hãy thử ảnh JPG hoặc PNG.",
+    "unavailable": "Không thể mở toàn màn hình.",
+    "use": "Đặt bản gốc lên mặt sáng rồi phủ giấy lên. Thanh trượt giúp giảm sáng. Muốn sáng hơn, hãy tăng độ sáng thiết bị.",
+    "move": "Hoặc chọn ảnh. Kéo để di chuyển và dùng hai ngón tay để thu phóng. Ảnh chỉ ở trên thiết bị và sẽ mất khi tải lại trang.",
+    "trace": "Khóa trước khi đồ hình. Giữ ổ khóa 1 giây để mở. Cử chỉ hệ thống vẫn hoạt động. Hãy giữ ứng dụng trên màn hình."
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "choose": "รูปภาพ",
+    "lock": "ล็อก",
+    "light": "ความสว่าง",
+    "full": "เต็มจอ",
+    "less": "ย่อ",
+    "more": "ขยาย",
+    "rotate": "หมุน 90°",
+    "fit": "พอดีจอ",
+    "hold": "กดแม่กุญแจค้าง 1 วินาทีเพื่อปลดล็อก",
+    "sleep": "หน้าจออาจดับ",
+    "device": "หากต้องการแสงเพิ่ม ให้เพิ่มความสว่างของอุปกรณ์",
+    "invalid": "ลองใช้ไฟล์ JPG หรือ PNG",
+    "unavailable": "ไม่สามารถเปิดเต็มจอได้",
+    "use": "วางต้นฉบับบนพื้นสว่างแล้ววางกระดาษทับ แถบเลื่อนใช้ลดแสง หากต้องการแสงเพิ่ม ให้เพิ่มความสว่างของอุปกรณ์",
+    "move": "หรือเลือกรูปภาพ ลากเพื่อย้ายและใช้สองนิ้วเพื่อย่อขยาย ภาพอยู่ในอุปกรณ์นี้เท่านั้นและจะหายไปเมื่อโหลดหน้าใหม่",
+    "trace": "ล็อกก่อนลอกลาย กดแม่กุญแจค้าง 1 วินาทีเพื่อปลดล็อก ท่าทางของระบบยังทำงานอยู่ เปิดแอปไว้ด้านหน้า"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'webLightbox.language';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const plate = el('plate');
+let picture = el('picture');
+const unit = el('unit');
+const unlock = el('unlock');
+const expand = el('expand');
+const root = document.documentElement;
+const light = el('light');
+let t, locked = false;
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:webLightbox:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  root.lang = code;
+  root.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  el('current').textContent = t.name;
+  for (const node of document.querySelectorAll('[data-label]')) {
+    node.title = t[node.dataset.label];
+    node.setAttribute('aria-label', node.title);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webLightbox:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:webLightbox:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+translate();
+
+let dismiss;
+function notify(message) {
+  clearTimeout(dismiss);
+  el('notice').hidden = !message;
+  el('notice').textContent = message;
+  if (message) dismiss = setTimeout(() => notify(''), 3500);
+}
+function dim() {
+  const value = light.valueAsNumber;
+  const shade = value + '%';
+  root.style.setProperty('--shade', shade);
+  root.style.setProperty('--paper', 'rgb(' + [shade, shade, shade].join(',') + ')');
+  light.style.setProperty('--fill', ((value - 10) / 90 * 100) + '%');
+  el('percent').textContent = shade;
+  light.setAttribute('aria-valuetext', shade);
+}
+light.oninput = dim;
+light.onchange = () => { if (+light.value === 100) notify(t.device); };
+dim();
+
+expand.hidden = !document.fullscreenEnabled;
+expand.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await root.requestFullscreen();
+  } catch { notify(t.unavailable); }
+};
+document.onfullscreenchange = () => {
+  const full = Boolean(document.fullscreenElement);
+  expand.setAttribute('aria-pressed', String(full));
+  el('corners').setAttribute('d', full
+    ? 'M9 4v5H4m16 0h-5V4m0 16v-5h5m-16 0h5v5'
+    : 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
+};
+
+// Keep the plate in the layout while locked. Its center is the origin for
+// both pointer gestures and rendering, even when the surrounding bezel fades.
+const points = new Map();
+const view = { x: 0, y: 0, zoom: 1, turn: 0 };
+const clamp = (n, limit) => Math.min(limit, Math.max(-limit, n));
+function draw() {
+  if (picture.hidden) return;
+  const w = plate.clientWidth, h = plate.clientHeight;
+  const sideways = view.turn % 2;
+  const iw = sideways ? picture.height : picture.width;
+  const ih = sideways ? picture.width : picture.height;
+  const scale = view.zoom * Math.min(w / iw, h / ih);
+  view.x = clamp(view.x, Math.max(w + iw * scale - 96, 0) / 2);
+  view.y = clamp(view.y, Math.max(h + ih * scale - 96, 0) / 2);
+  picture.style.transform = 'translate(-50%, -50%) translate(' + view.x + 'px,' + view.y +
+    'px) rotate(' + view.turn * 90 + 'deg) scale(' + scale + ')';
+}
+function fit() {
+  Object.assign(view, { x: 0, y: 0, zoom: 1 });
+  draw();
+}
+function zoom(factor, x = 0, y = 0) {
+  const next = Math.max(.15, Math.min(12, view.zoom * factor));
+  view.x = x + (view.x - x) * next / view.zoom;
+  view.y = y + (view.y - y) * next / view.zoom;
+  view.zoom = next;
+  draw();
+}
+new ResizeObserver(draw).observe(plate);
+el('fit').onclick = fit;
+el('rotate').onclick = () => { view.turn = (view.turn + 1) % 4; fit(); };
+el('more').onclick = () => zoom(1.2);
+el('less').onclick = () => zoom(1 / 1.2);
+plate.onkeydown = event => {
+  if (locked) return;
+  const delta = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] }[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  view.x += delta[0] * (event.shiftKey ? 10 : 1);
+  view.y += delta[1] * (event.shiftKey ? 10 : 1);
+  draw();
+};
+
+let revision = 0;
+el('remove').onclick = () => {
+  revision++;
+  picture.hidden = el('edit').hidden = true;
+  picture.width = picture.height = 0;
+  points.clear();
+  el('choose').focus();
+};
+el('choose').onclick = () => el('file').click();
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const request = ++revision;
+  const url = URL.createObjectURL(file);
+  try {
+    if (file.type.includes('svg') || /\.svgz?$/i.test(file.name)) throw Error();
+    const image = new Image();
+    image.setAttribute('src', url);
+    await image.decode();
+    if (locked || request !== revision) return;
+    // Snapshot a single frame and cap canvas memory on high-resolution phones.
+    const ratio = Math.min(1, 4096 / Math.max(image.naturalWidth, image.naturalHeight));
+    const buffer = picture.cloneNode(false);
+    buffer.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+    buffer.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+    buffer.getContext('2d').drawImage(image, 0, 0, buffer.width, buffer.height);
+    picture.replaceWith(buffer);
+    picture.width = 0;
+    picture = buffer;
+    picture.hidden = el('edit').hidden = false;
+    points.clear();
+    view.turn = 0;
+    fit();
+    notify('');
+  } catch {
+    if (request === revision && !locked) notify(t.invalid);
+  } finally { URL.revokeObjectURL(url); }
+};
+
+function gesture() {
+  const [a, b = a] = points.values();
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.hypot(a.x-b.x,a.y-b.y) };
+}
+function relative(event) {
+  const r = plate.getBoundingClientRect();
+  return { x:event.clientX-r.left-r.width/2, y:event.clientY-r.top-r.height/2 };
+}
+plate.onpointerdown = event => {
+  if (locked || picture.hidden || event.button || points.size >= 2) return;
+  plate.setPointerCapture(event.pointerId);
+  points.set(event.pointerId, relative(event));
+};
+plate.onpointermove = event => {
+  if (!points.has(event.pointerId) || locked) return;
+  const before = gesture();
+  points.set(event.pointerId, relative(event));
+  const now = gesture();
+  view.x += now.x - before.x;
+  view.y += now.y - before.y;
+  zoom(before.span > 2 ? now.span / before.span : 1, now.x, now.y);
+};
+plate.onpointerup = plate.onpointercancel = plate.onlostpointercapture =
+  event => points.delete(event.pointerId);
+plate.onwheel = event => {
+  if (locked || picture.hidden || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  const { x, y } = relative(event);
+  zoom(Math.exp(-event.deltaY * .002), x, y);
+};
+
+// Screen wake is best effort. Release late grants after an unlock or tab switch.
+let wake, generation = 0;
+async function keepAwake() {
+  const token = ++generation;
+  if (!locked || document.hidden) {
+    wake?.release().catch(() => {});
+    wake = null;
+    return;
+  }
+  try {
+    const lease = await navigator.wakeLock.request('screen');
+    if (generation !== token) { await lease.release(); return; }
+    wake = lease;
+    lease.onrelease = () => {
+      if (wake !== lease) return;
+      wake = null;
+      if (locked && !document.hidden) notify(t.hold + ' · ' + t.sleep);
+    };
+  } catch {
+    if (generation === token) notify(t.hold + ' · ' + t.sleep);
+  }
+}
+document.addEventListener('visibilitychange', keepAwake);
+function setLock(next) {
+  cancelHold();
+  locked = next;
+  revision++;
+  points.clear();
+  root.classList.toggle('locked', locked);
+  unit.inert = locked;
+  unlock.hidden = !locked;
+  notify(locked ? t.hold : '');
+  (locked ? unlock : el('lock')).focus({ preventScroll:true });
+  keepAwake();
+}
+el('lock').onclick = () => setLock(true);
+let holdTimer;
+function cancelHold() {
+  clearTimeout(holdTimer);
+  unlock.classList.remove('holding');
+}
+unlock.onpointerdown = event => {
+  if (event.button || !event.isPrimary) return;
+  unlock.setPointerCapture(event.pointerId);
+  unlock.classList.add('holding');
+  holdTimer = setTimeout(() => setLock(false), 1000);
+};
+unlock.onpointermove = event => {
+  if (!unlock.hasPointerCapture(event.pointerId)) return;
+  const r = unlock.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) cancelHold();
+};
+unlock.onpointerup = unlock.onpointercancel = unlock.onlostpointercapture = cancelHold;
+unlock.oncontextmenu = event => event.preventDefault();
+unlock.onclick = event => {
+  if (!locked) return;
+  if (event.detail === 0) setLock(false);
+  else notify(t.hold);
+};
+window.addEventListener('blur', cancelHold);
+document.addEventListener('keydown', event => {
+  if (locked && event.key === 'Escape') setLock(false);
+});
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webLightbox-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

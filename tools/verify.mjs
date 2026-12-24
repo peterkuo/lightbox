@@ -31,9 +31,18 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const passiveDirectoryLink = '<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel">See more apps by TaiOne ↗</a>';
+  assert.doesNotMatch(html.replace(passiveDirectoryLink, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+  for (const doc of [read('index.html'), html]) {
+    assert.match(doc, /<span class="release" dir="ltr"><small id="version"><\/small> <span class="byline">by TaiOne<\/span><\/span>/);
+    assert.ok(doc.includes(passiveDirectoryLink), 'Missing R042 #moreApps link');
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang + ' moreAppsLabel');
+  }
 });
 
 test('keyboard shortcuts trigger the download link', () => {

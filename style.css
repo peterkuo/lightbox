@@ -53,7 +53,20 @@ header, form, .controls, .dimmer, #edit { display: flex; align-items: center; }
 header { gap: 4px; padding-inline-start: 6px; }
 .logo { width: 28px; height: 28px; margin: -4px 5px 0 0; }
 strong { font-size: 18px; letter-spacing: -.6px; font-weight: 650; }
-#version { color: #706f67; font-size: 12px; font-variant-numeric: tabular-nums; margin-inline-start: 5px; }
+.release {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35em;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#version { color: #5b5c55; font-size: inherit; }
+.byline { color: #706f67; font-size: inherit; }
 .language { margin-inline-start: auto; gap: 7px; font-size: 14px; position: relative; padding: 0 10px; }
 .language svg { width: 20px; }
 select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
@@ -193,6 +206,15 @@ p { margin: 6px 0 16px; }
 a { color: #755118; text-underline-offset: .2em; }
 #offline { display: block; border-top: 1px solid #deddd4; padding: 16px 0 4px; }
 footer { color: #62635c; font-size: 14px; }
+#moreApps {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding-block: 6px;
+}
 pre { white-space: pre-wrap; }
 @media (max-width: 660px) {
   header { gap: 0; }
@@ -215,7 +237,7 @@ pre { white-space: pre-wrap; }
 @media (max-width: 365px) {
   .logo { width: 22px; }
   strong { font-size: 15px; }
-  #version { font-size: 10px; }
+  .release { font-size: 10px; gap: .3em; margin-inline-start: 3px; }
   .dimmer svg { display: none; }
   .controls { padding: 0; }
 }

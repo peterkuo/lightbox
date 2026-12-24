@@ -109,12 +109,12 @@ async function run(browser) {
   const fitted = await rect();
   for (const key of Object.keys(initial)) assert.ok(Math.abs(fitted[key] - initial[key]) < .001);
   const temp = mkdtempSync(join(tmpdir(),'lightbox-'));
-  const file = join(temp,'webLightbox.html');
+  const file = join(temp,'lightbox.html');
   for (const action of ['Control+s','Meta+s','link']) {
     if (action === 'link') await p.tap('#help');
     const [download] = await Promise.all([p.waitForEvent('download'),
       action === 'link' ? p.click('#offline') : p.keyboard.press(action)]);
-    assert.equal(download.suggestedFilename(),'webLightbox.html');
+    assert.equal(download.suggestedFilename(),'lightbox.html');
     await download.saveAs(file);
     assert.deepEqual(readFileSync(file),readFileSync('offline.html'));
   }

@@ -1,4 +1,14 @@
-# webLightbox 接手紀錄
+# lightbox 接手紀錄
+
+## v012 規範檢查、修補與發布（2026-12-25）
+
+- 補齊 **R042**：頁首版號旁同一行加入獨立、可選取複製之純文字 `by TaiOne`（`v012 by TaiOne`，`.release` 設 `user-select: text`、`dir="ltr"`，未改 `version.js` 版號格式）；「？」說明底部加入另開分頁連結 `https://peterkuo.github.io/webApps/`（18 語系翻譯、`aria-label` 註明另開分頁、無網址參數轉傳，亦保留於 `offline.html`）。
+- 更新 `tools/verify.mjs` 與 `tools/history.mjs` 僅精確放行上述單一被動 `#moreApps` 連結，仍嚴格拒絕其他 `href=`/`src=`；`tools/history.test.mjs` 補測拒絕任意外部連結；`tools/history.mjs` 單檔下載檔名同步改為 `lightbox-<version>.html`（保留 `archive:webLightbox:<version>:` 隔離鍵不遷移）。
+- 修正 `tools/browser.cjs` 殘留的舊下載檔名斷言（`webLightbox.html` → `lightbox.html`）。
+- 新增 [KNOWLEDGE.md](KNOWLEDGE.md) 記錄專案憲法原則、決策、踩坑與待討論項目；依 `publishing.md` 編至 `v012` 並重建 `offline.html`。
+- **測試方式與結果**：執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`（14/14 PASS），並以無頭 Edge CDP 驗證 0 筆 `console.error`/`pageerror`/失敗請求、`1280×800`/`390×844`/`320×568` × 18 語系（含展開歷史版本面板）無溢位或裁切、語言 `localStorage` 重載、`?lang=ar` RTL、調光、載圖 `192×192`、縮放/旋轉/置中、鎖定/解鎖位置穩定、清除、歷史版本與 `file:// offline.html` 皆 PASS。
+- **已送出共通規範提案**：`R062`（`webapp-kit/template` 同步 R037 `from=webApps` 參考實作與測試）、`R063`（明訂 `320px` 窄螢幕頁首 18 語系長譯名與 R042 版號署名之降解規則）。
+- **已知限制與下一步**：待與使用者確認後排入下一版——**R053 分享按鈕位置**（建議歸類純個人即時工具置於「？」頂端）、頁首品牌字是否隨 18 語系切換、**R037** `from=webApps`、**R034** 說明段落重點加粗、`body { user-select: none }` 範圍限縮、18 語系新增文案母語校對，以及 iPhone/iPad Safari 與 Android Chrome 實機驗收。
 
 ## v009 更新說明（R030）
 
@@ -53,9 +63,9 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 
 ## 發布
 
-使用者已確認公開的 [peterkuo/webLightbox](https://github.com/peterkuo/webLightbox)，由 main 根目錄部署至 [正式站](https://peterkuo.github.io/webLightbox/)。v001 發布前已核對授權與商標，README、英文 About 與 Website 使用正式入口。index.html 內含自動入口與 18 語系的 hreflang，site.js 依網址指定語言更新 canonical。sitemap.xml 共 19 個網址。GoatCounter、Search Console 驗證及網站地圖提交尚未配置，勿套用其他專案資料。
+使用者已確認公開的 [peterkuo/lightbox](https://github.com/peterkuo/lightbox)（v010 由 `webLightbox` 更名，歷史紀錄見下方），由 main 根目錄部署至 [正式站](https://peterkuo.github.io/lightbox/)。v001 發布前已核對授權與商標，README、英文 About 與 Website 使用正式入口。index.html 內含自動入口與 18 語系的 hreflang，site.js 依網址指定語言更新 canonical。sitemap.xml 共 19 個網址。GoatCounter、Search Console 驗證及網站地圖提交狀態見上方 v006 與歷史紀錄，勿套用其他專案資料。
 
-在乾淨 main 以 `node tools/publish.mjs` 發布。比對 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 與 `gh api repos/peterkuo/webLightbox/pages/builds/latest` 的提交與狀態。驗收正式入口的機身版號、version.js、離線版與主要操作，回報時用上方已驗收的正式網址產生並解碼核對 QR Code。
+在乾淨 main 以 `node tools/publish.mjs` 發布。比對 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 與 `gh api repos/peterkuo/lightbox/pages/builds/latest` 的提交與狀態。驗收正式入口的機身版號、version.js、離線版與主要操作，回報時用上方已驗收的正式網址產生並解碼核對 QR Code。
 
 ## v010 · 直接更名
 

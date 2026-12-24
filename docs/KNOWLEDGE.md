@@ -5,11 +5,7 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- **R053 分享按鈕位置**：本專案目前無分享按鈕。建議歸類為「純個人即時工具」，置於「？」說明頁頂端，維持主畫面僅「選圖／調光／鎖定」極簡操作，待使用者拍板後實作。
-- **頁首品牌字在地化**：`index.html` 頁首目前固定顯示 `<strong dir="ltr">Lightbox</strong>`；`320px` 窄螢幕已併排 `v012 by TaiOne` 與三顆圖示，若改顯示長譯名（如 `Table lumineuse`、`Световой стол`）需先確認窄螢幕版面取捨。
-- **R037 公開清單來源（`from=webApps`）**：`sw.js` 與 `site.js` 尚未辨識並清除 `from=webApps`（僅處理 `__launch`），待下次核准同步 Service Worker 結構時補齊。
-- **R034 說明重點加粗**：`locales.js` 說明段落目前為純文字，待確認是否在 18 語系加入安全重點粗體（避免 raw `innerHTML`）。
-- **`body { user-select: none }` 範圍**：目前 `.release` 與 `dialog` 已啟用 `user-select: text`；是否進一步將 `none` 限縮至畫布與按鍵區域待確認。
+（目前無）
 
 ## 🏛️ 第一層：憲法原則（不可動底線）
 
@@ -30,8 +26,10 @@
 - `2026-12-20`｜歷史版本封存｜`tools/history.mjs` 從已確認提交的 `offline.html` 封存並加入 CSP 與獨立儲存鍵，展開「？」歷史清單才按需載入｜捨棄預載歷史檔。
 - `2026-12-21`｜路徑更名（v010）｜由 `/webLightbox/` 移至 `/lightbox/`，保留 Git 歷史、舊版封存與原偏好鍵；v011 README 改連既有 `/webApps/` 目錄。
 - `2026-12-25`｜補齊 R042 署名與清單連結（v012）｜頁首版號後以純文字可選取顯示 `v012 by TaiOne`，說明底部加入另開分頁連結至 `https://peterkuo.github.io/webApps/`（含 18 語系與 `offline.html`）；僅被動 `<a href>` 放行於離線檢查。
+- `2026-12-25`｜v013 專家決策與穩定性收斂｜不改主操作流程下一次收齊：R053 分享鍵置於「？」頂端（原生分享→複製→可選取網址備援）、R037 `from=webApps` 強制走瀏覽器快取並清除參數、R034 以零 `innerHTML` 的安全 DOM 解析渲染 18 語系重點粗體、頁首 `#brand` 隨 18 語系切換並以 `text-overflow: ellipsis` 守住 320px 窄螢幕、`user-select: none` 僅限縮至 `#plate`/按鈕區。
 
 ### 踩坑與解法（防重踩）
+- `2026-12-25`｜最小化／背景頁 `ResizeObserver` 歸零偏移｜視窗縮小為 `0×0` 時 `draw()` 計算 `scale = 0` 會將 `view.x/y` 夾成 `0` 毀掉對位 → 於 `draw()` 開頭加 `if (!w || !h) return;`，另於 `file.onchange` 擋掉 `0×0` 損壞圖檔。
 - `2026-12-20`｜舊版 SW 換版缺檔｜先前背景程式更新頁面後可能未快取新增的 `versions.js` → 於 `sw.js` `activate` / `refresh` 補齊 `completeHistoryMenu()`，不推進安裝版號。
 - `2026-12-20`｜鎖定放大圖撐開視窗｜放大圖片超出 `#plate` 若未裁切，行動瀏覽器可能擴大視窗並推走右上解鎖鍵 → `main` 使用 `overflow: clip`，鎖定時維持 `#plate` 在版面中作為變換原點。
 - `2026-12-25`｜更名後測試腳本殘留舊檔名｜`v010` 將 `index.html` 下載檔名改為 `lightbox.html`，但 `tools/browser.cjs` 仍斷言 `webLightbox.html` → 已同步修正為 `lightbox.html`。

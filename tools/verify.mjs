@@ -38,10 +38,13 @@ test('one portable file with same version and full license', () => {
   for (const doc of [read('index.html'), html]) {
     assert.match(doc, /<span class="release" dir="ltr"><small id="version"><\/small> <span class="byline">by TaiOne<\/span><\/span>/);
     assert.ok(doc.includes(passiveDirectoryLink), 'Missing R042 #moreApps link');
+    assert.match(doc, /<dialog\b[\s\S]*?id="share"[\s\S]*?<\/dialog>/);
   }
   for (const [lang, t] of Object.entries(messages)) {
     assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
     assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang + ' moreAppsLabel');
+    for (const k of ['share', 'shareCopied', 'shareFallback']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+    for (const k of ['use', 'move', 'trace']) assert.match(t[k], /\*\*[^*]+\*\*/, lang + ' ' + k);
   }
 });
 
@@ -165,6 +168,9 @@ test('browser launches advance independently from installed windows, including o
   assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
   assert.equal(checks,2);
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
+  const fromDir = await open('?from=webApps&__launch=installed');
+  assert.match(fromDir, /window\.__fromWebApps=true/);
+  assert.match(fromDir, /__assets=browser.*3$/);
   assert.deepEqual(state,{manual:1,browser:3});
 });
 

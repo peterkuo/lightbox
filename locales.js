@@ -963,3 +963,150 @@ for (const [code, labels] of Object.entries({
     "moreAppsLabel": "ดูแอปอื่นๆ ของ TaiOne (เปิดในแท็บใหม่)"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share this tool",
+    "shareCopied": "Link copied.",
+    "shareFallback": "Copy this link:",
+    "use": "Place your original on the light, then cover it with paper. The **slider** dims the page. For more light, **raise device brightness**.",
+    "move": "Or choose an **Image**. Drag to move and pinch to zoom. It **stays on this device** and clears on reload.",
+    "trace": "Tap **Lock** before tracing. **Hold the lock for 1 second** to unlock. System gestures still work. Keep the app visible."
+  },
+  "zh-TW": {
+    "share": "分享這個工具",
+    "shareCopied": "已複製連結。",
+    "shareFallback": "請複製連結：",
+    "use": "把原稿平放在亮面上，再覆上描圖紙。**滑桿**可以調暗畫面，若要更亮，請**調高裝置亮度**。",
+    "move": "也可以按**選圖**，用一指移動、兩指縮放。圖片**只留在裝置上**，重新載入就會清除。",
+    "trace": "對好位置後按**鎖定**，**長按鎖頭 1 秒**解鎖。系統手勢仍然有效，請讓燈箱留在前景。"
+  },
+  "zh-CN": {
+    "share": "分享这个工具",
+    "shareCopied": "已复制链接。",
+    "shareFallback": "请复制链接：",
+    "use": "把原稿放在亮面上，再盖上描图纸。**滑块**可以调暗画面，若要更亮，请**调高设备亮度**。",
+    "move": "也可以点**选图**，单指移动、双指缩放。图片**只留在设备上**，刷新后清除。",
+    "trace": "对齐后点**锁定**，**长按锁图标 1 秒**解锁。系统手势仍然有效，请让应用保持在前台。"
+  },
+  "ja": {
+    "share": "このツールを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFallback": "このリンクをコピー：",
+    "use": "光る面に原稿を置き、その上に紙を重ねます。**スライダー**で暗くできます。もっと明るくするには**端末の輝度を上げます**。",
+    "move": "**画像**を選んで指で移動し、2本指で拡大縮小できます。画像は**端末内だけで処理**され、再読み込みで消えます。",
+    "trace": "位置を決めて**ロック**します。**鍵を1秒長押し**すると解除できます。システムのジェスチャは有効です。画面を開いたままにしてください。"
+  },
+  "ko": {
+    "share": "이 도구 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFallback": "링크 복사:",
+    "use": "밝은 화면에 원본을 놓고 그 위에 종이를 올리세요. **슬라이더**로 어둡게 할 수 있습니다. 더 밝게 하려면 **기기 밝기를 높이세요**.",
+    "move": "**사진**을 선택해 손가락으로 옮기거나 두 손가락으로 확대 및 축소하세요. 사진은 **기기 안에서만 처리**되며 새로고침하면 사라집니다.",
+    "trace": "위치를 맞추고 **잠금**을 누르세요. **자물쇠를 1초간 누르면** 풀립니다. 시스템 제스처는 계속 작동합니다. 앱을 열어 두세요."
+  },
+  "es": {
+    "share": "Compartir esta herramienta",
+    "shareCopied": "Enlace copiado.",
+    "shareFallback": "Copia este enlace:",
+    "use": "Coloca el original sobre la luz y cúbrelo con papel. El **deslizador** atenúa la luz. Para más luz, **sube el brillo del dispositivo**.",
+    "move": "También puedes elegir una **imagen**. Arrastra para moverla y pellizca para ampliar. **Se queda en el dispositivo** y se borra al recargar.",
+    "trace": "**Bloquea** antes de calcar. **Pulsa el candado 1 s** para desbloquear. Los gestos del sistema siguen activos. Mantén la aplicación visible."
+  },
+  "pt": {
+    "share": "Compartilhar esta ferramenta",
+    "shareCopied": "Link copiado.",
+    "shareFallback": "Copie este link:",
+    "use": "Ponha o original sobre a luz e cubra com papel. O **controle** reduz a luz. Para mais luz, **aumente o brilho do aparelho**.",
+    "move": "Ou escolha uma **imagem**. Arraste para mover e use dois dedos para ampliar. Ela **fica no aparelho** e desaparece ao recarregar.",
+    "trace": "**Trave** antes de traçar. **Segure o cadeado por 1 s** para destravar. Os gestos do sistema continuam ativos. Mantenha o app visível."
+  },
+  "fr": {
+    "share": "Partager cet outil",
+    "shareCopied": "Lien copié.",
+    "shareFallback": "Copiez ce lien :",
+    "use": "Posez l’original sur la surface éclairée et couvrez-le de papier. Le **curseur** atténue la lumière. Pour plus de lumière, **augmentez la luminosité de l’appareil**.",
+    "move": "Ou choisissez une **image**. Faites-la glisser et pincez pour zoomer. Elle **reste sur cet appareil** et disparaît au rechargement.",
+    "trace": "**Bloquez** avant de décalquer. **Maintenez le cadenas 1 s** pour déverrouiller. Les gestes système restent actifs. Gardez l’application visible."
+  },
+  "de": {
+    "share": "Dieses Tool teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFallback": "Diesen Link kopieren:",
+    "use": "Lege die Vorlage auf die Leuchtfläche und Papier darüber. Der **Regler** dimmt das Licht. Für mehr Licht **die Gerätehelligkeit erhöhen**.",
+    "move": "Oder wähle ein **Bild**. Ziehe zum Verschieben und zoome mit zwei Fingern. Das Bild **bleibt auf dem Gerät** und verschwindet beim Neuladen.",
+    "trace": "Vor dem Abpausen **sperren**. Zum Entsperren **das Schloss 1 Sek. halten**. Systemgesten bleiben aktiv. Lass die App im Vordergrund."
+  },
+  "it": {
+    "share": "Condividi questo strumento",
+    "shareCopied": "Link copiato.",
+    "shareFallback": "Copia questo link:",
+    "use": "Posa l’originale sulla luce e coprilo con un foglio. Il **cursore** attenua la luce. Per più luce, **aumenta la luminosità del dispositivo**.",
+    "move": "Oppure scegli un’**immagine**. Trascina per spostarla e usa due dita per lo zoom. **Rimane sul dispositivo** e scompare alla ricarica della pagina.",
+    "trace": "**Blocca** prima di ricalcare. **Tieni premuto il lucchetto per 1 s** per sbloccare. I gesti di sistema restano attivi. Tieni l’app in primo piano."
+  },
+  "ru": {
+    "share": "Поделиться инструментом",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFallback": "Скопируйте ссылку:",
+    "use": "Положите оригинал на светлую поверхность и накройте бумагой. **Ползунок** приглушает свет. Чтобы усилить свет, **увеличьте яркость устройства**.",
+    "move": "Или выберите **фото**. Перетаскивайте его и меняйте масштаб двумя пальцами. Оно **остаётся на устройстве** и исчезает при перезагрузке страницы.",
+    "trace": "Перед обводкой нажмите **замок**. **Удерживайте его 1 с** для разблокировки. Системные жесты остаются активными. Не сворачивайте приложение."
+  },
+  "tr": {
+    "share": "Bu aracı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFallback": "Bu bağlantıyı kopyalayın:",
+    "use": "Orijinali ışıklı yüzeye koyup üzerine kâğıt yerleştirin. **Kaydırıcı** ışığı azaltır. Daha fazla ışık için **cihaz parlaklığını artırın**.",
+    "move": "Veya bir **görsel** seçin. Sürükleyerek taşıyın, iki parmakla boyutlandırın. Görsel **cihazda kalır** ve sayfa yenilenince silinir.",
+    "trace": "Çizmeden önce **kilitleyin**. Açmak için **kilide 1 sn basın**. Sistem hareketleri etkin kalır. Uygulamayı ön planda tutun."
+  },
+  "ar": {
+    "share": "مشاركة هذه الأداة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFallback": "انسخ هذا الرابط:",
+    "use": "ضع الأصل فوق السطح المضيء وغطّه بورقة. يخفف **شريط التمرير** الضوء. لمزيد من الضوء **ارفع سطوع الجهاز**.",
+    "move": "أو اختر **صورة** واسحبها لتحريكها واستخدم إصبعين لتكبيرها. **تبقى على الجهاز** وتختفي عند إعادة تحميل الصفحة.",
+    "trace": "**اقفل** قبل الرسم و**اضغط على القفل لثانية واحدة** لفتحه. تظل إيماءات النظام فعالة. أبقِ التطبيق في الواجهة."
+  },
+  "hi": {
+    "share": "यह टूल साझा करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFallback": "यह लिंक कॉपी करें:",
+    "use": "मूल चित्र को रोशनी पर रखें और उसके ऊपर कागज़ रखें। **स्लाइडर** रोशनी घटाता है। अधिक रोशनी के लिए **डिवाइस की चमक बढ़ाएँ**।",
+    "move": "या **चित्र** चुनें। खींचकर खिसकाएँ और दो उँगलियों से आकार बदलें। चित्र **इसी डिवाइस पर रहता है** और पेज फिर लोड करने पर हट जाता है।",
+    "trace": "ट्रेस करने से पहले **लॉक** करें। खोलने के लिए **ताले को 1 सेकंड दबाएँ**। सिस्टम के जेस्चर काम करते रहेंगे। ऐप सामने खुला रखें।"
+  },
+  "bn": {
+    "share": "এই টুলটি শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFallback": "এই লিঙ্কটি কপি করুন:",
+    "use": "আলোর ওপর মূল ছবি রেখে কাগজ দিয়ে ঢাকুন। **স্লাইডার** আলো কমায়। আরও আলোর জন্য **ডিভাইসের উজ্জ্বলতা বাড়ান**।",
+    "move": "অথবা **ছবি** বাছুন। টেনে সরান ও দুই আঙুলে আকার বদলান। ছবি **ডিভাইসেই থাকে** এবং পেজ আবার লোড করলে মুছে যায়।",
+    "trace": "আঁকার আগে **লক** করুন। খুলতে **তালা ১ সেকেন্ড চেপে রাখুন**। সিস্টেমের অঙ্গভঙ্গি সক্রিয় থাকবে। অ্যাপটি সামনে রাখুন।"
+  },
+  "id": {
+    "share": "Bagikan alat ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFallback": "Salin tautan ini:",
+    "use": "Letakkan gambar asli di atas cahaya dan tutup dengan kertas. **Penggeser** meredupkan cahaya. Untuk lebih terang, **naikkan kecerahan perangkat**.",
+    "move": "Atau pilih **foto**. Geser untuk memindahkan dan cubit untuk mengubah ukuran. Foto **tetap di perangkat** dan hilang saat halaman dimuat ulang.",
+    "trace": "**Kunci** sebelum menjiplak. **Tahan gembok 1 detik** untuk membuka. Gestur sistem tetap aktif. Biarkan aplikasi di latar depan."
+  },
+  "vi": {
+    "share": "Chia sẻ công cụ này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFallback": "Sao chép liên kết này:",
+    "use": "Đặt bản gốc lên mặt sáng rồi phủ giấy lên. **Thanh trượt** giúp giảm sáng. Muốn sáng hơn, hãy **tăng độ sáng thiết bị**.",
+    "move": "Hoặc chọn **ảnh**. Kéo để di chuyển và dùng hai ngón tay để thu phóng. Ảnh **chỉ ở trên thiết bị** và sẽ mất khi tải lại trang.",
+    "trace": "**Khóa** trước khi đồ hình. **Giữ ổ khóa 1 giây** để mở. Cử chỉ hệ thống vẫn hoạt động. Hãy giữ ứng dụng trên màn hình."
+  },
+  "th": {
+    "share": "แชร์เครื่องมือนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFallback": "คัดลอกลิงก์นี้:",
+    "use": "วางต้นฉบับบนพื้นสว่างแล้ววางกระดาษทับ **แถบเลื่อน**ใช้ลดแสง หากต้องการแสงเพิ่ม ให้**เพิ่มความสว่างของอุปกรณ์**",
+    "move": "หรือเลือก**รูปภาพ** ลากเพื่อย้ายและใช้สองนิ้วเพื่อย่อขยาย ภาพ**อยู่ในอุปกรณ์นี้เท่านั้น**และจะหายไปเมื่อโหลดหน้าใหม่",
+    "trace": "**ล็อก**ก่อนลอกลาย **กดแม่กุญแจค้าง 1 วินาที**เพื่อปลดล็อก ท่าทางของระบบยังทำงานอยู่ เปิดแอปไว้ด้านหน้า"
+  }
+})) Object.assign(messages[code],labels);

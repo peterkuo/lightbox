@@ -16,7 +16,8 @@
   --bottom: env(safe-area-inset-bottom, 0px);
   --shade: 100%;
 }
-body { margin: 0; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+body { margin: 0; overflow: hidden; overscroll-behavior: none; }
+#plate, .controls, #edit, #unlock { user-select: none; -webkit-user-select: none; }
 button, select, input { font: inherit; cursor: pointer; color: inherit; }
 button, .language {
   display: flex;
@@ -52,7 +53,7 @@ main {
 header, form, .controls, .dimmer, #edit { display: flex; align-items: center; }
 header { gap: 4px; padding-inline-start: 6px; }
 .logo { width: 28px; height: 28px; margin: -4px 5px 0 0; }
-strong { font-size: 18px; letter-spacing: -.6px; font-weight: 650; }
+#brand { font-size: 18px; letter-spacing: -.6px; font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .release {
   display: inline-flex;
   align-items: baseline;
@@ -201,6 +202,18 @@ dialog::backdrop { background: #21221e66; }
 form { position: sticky; top: 0; background: inherit; justify-content: space-between; padding-top: 10px; }
 h2 { margin: 0; font-size: 20px; }
 #close { font-size: 25px; margin-inline-end: -10px; }
+.share-bar { margin: 8px 0 14px; }
+#share {
+  width: 100%;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-weight: 600;
+  background: #eeede7;
+  border: 1px solid #d2d1c8;
+  border-radius: 12px;
+}
+#shareStatus:not(:empty) { display: block; margin-top: 6px; font-size: .92em; color: #54554e; overflow-wrap: anywhere; }
 h3 { font-size: 15px; margin-bottom: 4px; }
 p { margin: 6px 0 16px; }
 a { color: #755118; text-underline-offset: .2em; }
@@ -236,7 +249,7 @@ pre { white-space: pre-wrap; }
 }
 @media (max-width: 365px) {
   .logo { width: 22px; }
-  strong { font-size: 15px; }
+  #brand { font-size: 15px; }
   .release { font-size: 10px; gap: .3em; margin-inline-start: 3px; }
   .dimmer svg { display: none; }
   .controls { padding: 0; }

@@ -50,7 +50,7 @@
         <path d="m3 17 11 6 11-6M3 21l11 6 11-6"/>
         <path d="M2 12 14 5l12 7-12 7Z" fill="#ffcd68"/>
       </svg>
-      <strong dir="ltr">Lightbox</strong>
+      <strong id="brand" dir="auto">Lightbox</strong>
       <span class="release" dir="ltr"><small id="version"></small> <span class="byline">by TaiOne</span></span>
       <label class="language">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -109,6 +109,13 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" data-label="close" aria-label="Close">×</button>
     </form>
+    <div class="share-bar">
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        <span data-text="share">Share this tool</span>
+      </button>
+      <span id="shareStatus" role="status"></span>
+    </div>
     <p data-text="use"></p>
     <p data-text="move"></p>
     <p data-text="trace"></p>

@@ -1,5 +1,12 @@
 # lightbox 接手紀錄
 
+## v013 專家收斂與穩定性修補（2026-12-25）
+
+- **穩定性修補**：`app.js` `draw()` 新增 `if (!w || !h) return;` 防止視窗最小化／背景化觸發 `0×0` 尺寸回呼而重置使用者對齊好的底圖位移；`file.onchange` 補上 `0×0` 損壞圖檔防護；`sw.js` 與 `site.js` 補齊 **R037**（從公開清單帶 `from=webApps` 開啟時強制走瀏覽器自動更新快取並清除 `from`/`__launch` 參數）。
+- **零干擾規範補齊**：**R053** 分享按鈕置於「？」說明頁頂端（原生 `navigator.share` → 剪貼簿複製 → 可選取網址備援，主畫面維持「選圖／調光／鎖定」）；**R034** 18 語系使用說明以安全 DOM 粗體渲染重點（零 `innerHTML`）；頁首 `#brand` 隨 18 語系切換並以 `text-overflow: ellipsis` 兼顧 `320px` 窄螢幕；`user-select: none` 僅限縮於 `#plate` 與觸控控制區。
+- **驗證結果**：`node tools/offline.mjs` 重建 `v013` 單檔；`node --test tools/verify.mjs` **14/14 PASS**（含 R037、R053、R034、R042 測試）；無頭 Edge CDP 確認 `0` 筆 `console.error`/`pageerror`/失敗請求，`1280×800`、`390×844`、`320×568` × 18 語系無溢位/折行/裁切，`file:// offline.html` 運作正常。
+- **待測與下一步**：實機待測 iPhone/iPad Safari 與 Android Chrome；v013 已提交並推送至正式站，公開目錄待 `node tools/publish-app.mjs lightbox --sync` 同步完成。
+
 ## v012 規範檢查、修補與發布（2026-12-25）
 
 - 補齊 **R042**：頁首版號旁同一行加入獨立、可選取複製之純文字 `by TaiOne`（`v012 by TaiOne`，`.release` 設 `user-select: text`、`dir="ltr"`，未改 `version.js` 版號格式）；「？」說明底部加入另開分頁連結 `https://peterkuo.github.io/webApps/`（18 語系翻譯、`aria-label` 註明另開分頁、無網址參數轉傳，亦保留於 `offline.html`）。

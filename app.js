@@ -18,11 +18,27 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function renderRich(node, text) {
+  if (!text || !text.includes('**')) { node.textContent = text || ''; return; }
+  node.replaceChildren();
+  const parts = text.split(/\*\*([^*]+)\*\*/g);
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else node.append(parts[i]);
+  }
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
   root.lang = code;
   updateInstallName(code);
+  const brand = el('brand');
+  if (brand) brand.textContent = homeNames[code];
   root.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
@@ -31,7 +47,7 @@ function translate() {
     node.title = t[node.dataset.label];
     node.setAttribute('aria-label', node.title);
   }
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) renderRich(node, t[node.dataset.text]);
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -48,6 +64,46 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
+const shareBtn = el('share');
+const shareStatus = el('shareStatus');
+let shareDismiss;
+function showShareStatus(key, suffix = '') {
+  clearTimeout(shareDismiss);
+  if (!shareStatus) return;
+  if (!key) {
+    delete shareStatus.dataset.text;
+    shareStatus.textContent = '';
+    return;
+  }
+  if (suffix) {
+    delete shareStatus.dataset.text;
+    shareStatus.textContent = t[key] + ' ' + suffix;
+  } else {
+    shareStatus.dataset.text = key;
+    shareStatus.textContent = t[key];
+    shareDismiss = setTimeout(() => showShareStatus(''), 3500);
+  }
+}
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const url = 'https://peterkuo.github.io/lightbox/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: homeNames[code], url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showShareStatus('shareCopied');
+    } catch {
+      showShareStatus('shareFallback', url);
+    }
+  };
+}
 translate();
 
 let dismiss;
@@ -93,6 +149,7 @@ const clamp = (n, limit) => Math.min(limit, Math.max(-limit, n));
 function draw() {
   if (picture.hidden) return;
   const w = plate.clientWidth, h = plate.clientHeight;
+  if (!w || !h) return;
   const sideways = view.turn % 2;
   const iw = sideways ? picture.height : picture.width;
   const ih = sideways ? picture.width : picture.height;
@@ -149,6 +206,7 @@ el('file').onchange = async event => {
     image.setAttribute('src', url);
     await image.decode();
     if (locked || request !== revision) return;
+    if (!image.naturalWidth || !image.naturalHeight) throw Error();
     // Snapshot a single frame and cap canvas memory on high-resolution phones.
     const ratio = Math.min(1, 4096 / Math.max(image.naturalWidth, image.naturalHeight));
     const buffer = picture.cloneNode(false);

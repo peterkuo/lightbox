@@ -1,0 +1,1903 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#efeee9">
+  <meta name="description" content="Turn a phone or tablet into a tracing lightbox. Use plain light or a local image, adjust brightness and lock for tracing. Works offline.">
+  <title>Lightbox</title>
+  <meta name="apple-mobile-web-app-title" content="Lightbox">
+  <meta name="application-name" content="Lightbox">
+  <meta name="robots" content="noindex">
+  <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+:root {
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #363732;
+  background: #efeee9;
+  --edge: clamp(10px, 2vmin, 22px);
+  --foot: clamp(78px, 10vmin, 102px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --shade: 100%;
+}
+body { margin: 0; overflow: hidden; overscroll-behavior: none; }
+#plate, .controls, #edit, #unlock { user-select: none; -webkit-user-select: none; }
+button, select, input { font: inherit; cursor: pointer; color: inherit; }
+button, .language {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0;
+  touch-action: manipulation;
+}
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+button:focus-visible, .language:focus-within, input:focus-visible, a:focus-visible, canvas:focus-visible {
+  outline: 3px solid #98600e;
+  outline-offset: -3px;
+}
+@media (hover:hover) { button:hover, .language:hover { background-color: #0000000a; } }
+button:active { background-color: #0001; }
+main {
+  overflow: hidden;
+  overflow: clip;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: clamp(56px, 7.5vmin, 76px) minmax(0, 1fr) var(--foot);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--clear-top) max(env(safe-area-inset-right), var(--edge)) var(--bottom) max(env(safe-area-inset-left), var(--edge));
+  background: linear-gradient(#f5f4ef, #ebeae4 55%, #f1f0eb);
+  box-shadow: inset 0 1px 0 white, inset 0 -2px 3px #43380b13;
+}
+header, form, .controls, .dimmer, #edit { display: flex; align-items: center; }
+header { gap: 4px; padding-inline-start: 6px; }
+.logo { width: 28px; height: 28px; margin: -4px 5px 0 0; }
+#brand { font-size: 18px; letter-spacing: -.6px; font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.release {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35em;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#version { color: #5b5c55; font-size: inherit; }
+.byline { color: #706f67; font-size: inherit; }
+.language { margin-inline-start: auto; gap: 7px; font-size: 14px; position: relative; padding: 0 10px; }
+.language svg { width: 20px; }
+select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
+#plate {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  background: white;
+  filter: brightness(var(--shade));
+  border-radius: clamp(12px, 2vmin, 24px);
+  box-shadow: 0 0 0 1px #bdbcb2, 0 2px 1px 1px #fff, inset 0 2px 6px #47463922;
+}
+canvas { position: absolute; left: 50%; top: 50%; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.controls {
+  justify-self: center;
+  width: min(100%, 790px);
+  padding-inline: 4px;
+  gap: clamp(12px, 4vw, 56px);
+}
+.key {
+  min-width: 0;
+  flex: 0 0 clamp(102px, 17%, 130px);
+  gap: 9px;
+  height: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  background: linear-gradient(#fff, #f7f6f2);
+  border: 1px solid #cac9c1;
+  border-radius: 15px;
+  box-shadow: 0 2px 0 #c9c7be, 0 4px 7px #28220912;
+}
+.key:active { translate: 0 2px; box-shadow: none !important; }
+#lock {
+  color: white;
+  background: linear-gradient(#484944, #32332f);
+  border-color: #2f302d;
+  box-shadow: inset 0 1px #ffffff20, 0 2px 0 #22231f, 0 4px 8px #28220925;
+}
+#lock:focus-visible { outline-color: #ffcd68; }
+.dimmer { min-width: 0; flex: 1; gap: clamp(8px, 1.7vw, 18px); }
+.small { width: 16px; height: 16px; }
+output { font-size: 14px; font-variant-numeric: tabular-nums; width: 4.5ch; text-align: right; }
+.track { position: relative; flex: 1; height: 48px; }
+.track::before {
+  content: "";
+  position: absolute;
+  inset: 36px 14px auto;
+  height: 4px;
+  background: repeating-linear-gradient(to right, #b5b4ac 0 1px, transparent 1px 5%);
+}
+input {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  background: linear-gradient(to right, #e8ac3b var(--fill, 100%), #cecec6 0) center/100% 6px no-repeat;
+  border: 0;
+  border-radius: 8px;
+  margin: 0;
+  touch-action: none;
+  display: block;
+}
+input::-webkit-slider-thumb {
+  appearance: none;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid #bbb9ad;
+  box-shadow: inset 0 1px 2px white, 0 2px 4px #362f1940;
+  background: linear-gradient(155deg, #fff 25%, #e9e7de);
+}
+input::-moz-range-thumb { width: 28px; height: 28px; background: white; border: 1px solid #bbb9ad; border-radius: 50%; }
+#edit, #notice, #unlock { position: fixed; }
+#edit {
+  bottom: calc(var(--foot) + var(--bottom) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f8f7f2f5;
+  padding: 2px;
+  border-radius: 16px;
+  box-shadow: 0 2px 14px #0002, 0 0 0 1px #0001;
+}
+#remove { margin-left: 7px; border-left: 1px solid #d9d8d1; border-radius: 0 14px 14px 0; }
+.locked, .locked body { touch-action: none; }
+.locked main { background: var(--paper); box-shadow: none; touch-action: none; }
+.locked header, .locked .controls, .locked #edit { visibility: hidden; }
+.locked #plate { overflow: visible; border-radius: 0; box-shadow: none; pointer-events: none; }
+#unlock {
+  top: calc(var(--clear-top) + 6px);
+  right: max(env(safe-area-inset-right), 6px);
+  background: #eeeeea;
+  color: #24241e;
+  border-radius: 50%;
+  opacity: .4;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#unlock:focus-visible, #unlock:active { opacity: 1; }
+#unlock.holding { opacity: 1; animation: hold 1s linear forwards; }
+@keyframes hold { from { box-shadow: inset 0 0 #ffcd68; } to { box-shadow: inset 0 -44px #ffcd68; } }
+#notice {
+  top: calc(var(--clear-top) + 62px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(85%, 28rem);
+  padding: 12px 20px;
+  background: #30312df2;
+  color: white;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 15px;
+  pointer-events: none;
+}
+dialog {
+  padding: 0 24px 22px;
+  border: none;
+  border-radius: 22px;
+  background: #faf9f5;
+  color: inherit;
+  width: min(92%, 440px);
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  user-select: text;
+  -webkit-user-select: text;
+}
+dialog::backdrop { background: #21221e66; }
+form { position: sticky; top: 0; background: inherit; justify-content: space-between; padding-top: 10px; }
+h2 { margin: 0; font-size: 20px; }
+#close { font-size: 25px; margin-inline-end: -10px; }
+.share-bar { margin: 8px 0 14px; }
+#share {
+  width: 100%;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-weight: 600;
+  background: #eeede7;
+  border: 1px solid #d2d1c8;
+  border-radius: 12px;
+}
+#shareStatus:not(:empty) { display: block; margin-top: 6px; font-size: .92em; color: #54554e; overflow-wrap: anywhere; }
+h3 { font-size: 15px; margin-bottom: 4px; }
+p { margin: 6px 0 16px; }
+a { color: #755118; text-underline-offset: .2em; }
+#offline { display: block; border-top: 1px solid #deddd4; padding: 16px 0 4px; }
+footer { color: #62635c; font-size: 14px; }
+#moreApps {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding-block: 6px;
+}
+pre { white-space: pre-wrap; }
+@media (max-width: 660px) {
+  header { gap: 0; }
+  .language { padding: 0; }
+  #current, .small { display: none; }
+  .controls { gap: 12px; }
+  .key { flex-basis: 92px; gap: 5px; font-size: 14px; height: 46px; }
+  .key svg { width: 19px; }
+  .dimmer { gap: 6px; }
+  output { font-size: 13px; }
+  .dimmer svg { width: 18px; }
+}
+@media (max-width: 540px) {
+  .controls { gap: 10px; }
+  .key { flex-basis: 66px; flex-direction: column; height: 56px; gap: 2px; font-size: 12px; }
+  .key svg { width: 21px; }
+  .key span { max-width: 100%; line-height: 1.15; overflow-wrap: anywhere; }
+  .dimmer { gap: 7px; }
+}
+@media (max-width: 365px) {
+  .logo { width: 22px; }
+  #brand { font-size: 15px; }
+  .release { font-size: 10px; gap: .3em; margin-inline-start: 3px; }
+  .dimmer svg { display: none; }
+  .controls { padding: 0; }
+}
+@media (max-height: 500px) {
+  :root { --foot: 60px; --edge: 8px; }
+  main { grid-template-rows: 44px minmax(0, 1fr) var(--foot); }
+  .key { height: 46px; }
+  #edit { bottom: calc(var(--foot) + var(--bottom) + 4px); }
+}
+
+#update:not([hidden]) {
+  display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
+  font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
+  background: #206150; color: white; border: none; border-radius: 12px; cursor: pointer;
+}
+#update:disabled { opacity: .7 }
+#updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <main id="unit">
+    <header>
+      <svg class="logo" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="m3 17 11 6 11-6M3 21l11 6 11-6"/>
+        <path d="M2 12 14 5l12 7-12 7Z" fill="#ffcd68"/>
+      </svg>
+      <strong id="brand" dir="auto">Lightbox</strong>
+      <span class="release" dir="ltr"><small id="version"></small> <span class="byline">by TaiOne</span></span>
+      <label class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+        </svg>
+        <span id="current"></span>
+        <select id="language" data-label="language" aria-label="Language"></select>
+      </label>
+      <button id="help" data-label="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.75 2.75 0 1 1 4 2.5Q12 12 12 13.5M12 16.5v.1"/></svg>
+      </button>
+      <button id="expand" data-label="full" aria-label="Full screen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path id="corners" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+        </svg>
+      </button>
+    </header>
+    <div id="plate">
+      <canvas hidden id="picture" tabindex="0" role="img" data-label="move"></canvas>
+    </div>
+    <div class="controls">
+      <button class="key" id="choose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4 18 4-4 2.5 2.5 5.5-6 5 5.5"/></svg>
+        <span data-text="choose">Image</span>
+      </button>
+      <input hidden type="file" id="file" accept="image/*">
+      <div class="dimmer" dir="ltr">
+        <svg class="small" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+        <div class="track"><input type="range" min="10" max="100" value="100" id="light" data-label="light" aria-label="Brightness"></div>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" fill="#ffcd68"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.7 1.7m12.6 12.6L20 20M4 20l1.7-1.7M18.3 5.7 20 4"/>
+        </svg>
+        <output id="percent" for="light">100%</output>
+      </div>
+      <button id="lock" class="key">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+        <span data-text="lock">Lock</span>
+      </button>
+    </div>
+    <div id="edit" hidden dir="ltr">
+      <button id="less" data-label="less"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="more" data-label="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="rotate" data-label="rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6m6 0a8 8 0 1 0 0 5"/></svg></button>
+      <button id="fit" data-label="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></svg></button>
+      <button id="remove" data-label="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+    </div>
+  </main>
+  <button id="unlock" hidden data-label="hold">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+  </button>
+  <div id="notice" role="status" hidden></div>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" data-label="close" aria-label="Close">×</button>
+    </form>
+    <div class="share-bar">
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        <span data-text="share">Share this tool</span>
+      </button>
+      <span id="shareStatus" role="status"></span>
+    </div>
+    <p data-text="use"></p>
+    <p data-text="move"></p>
+    <p data-text="trace"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel">See more apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v013';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "choose": "Image",
+    "lock": "Lock",
+    "light": "Brightness",
+    "full": "Full screen",
+    "less": "Zoom out",
+    "more": "Zoom in",
+    "rotate": "Rotate 90°",
+    "fit": "Fit to screen",
+    "hold": "Hold the lock for 1 second to unlock",
+    "sleep": "The screen may sleep.",
+    "device": "For more light, raise device brightness.",
+    "invalid": "Try a JPG or PNG image.",
+    "unavailable": "Full screen unavailable.",
+    "use": "Place your original on the light, then cover it with paper. The slider dims the page. For more light, raise device brightness.",
+    "move": "Or choose an image. Drag to move and pinch to zoom. It stays on this device and disappears on reload.",
+    "trace": "Lock before tracing. Hold the lock for 1 second to unlock. System gestures still work. Keep the app visible."
+  },
+  "zh-TW": {
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "choose": "選圖",
+    "lock": "鎖定",
+    "light": "亮度",
+    "full": "全螢幕",
+    "less": "縮小",
+    "more": "放大",
+    "rotate": "旋轉 90°",
+    "fit": "置中並符合畫面",
+    "hold": "長按鎖頭 1 秒解鎖",
+    "sleep": "螢幕可能會自動熄滅。",
+    "device": "需要更亮時，請調高裝置亮度。",
+    "invalid": "無法開啟，請試用 JPG 或 PNG 圖片。",
+    "unavailable": "無法進入全螢幕。",
+    "use": "把原稿平放在亮面上，再覆上描圖紙。滑桿可以調暗畫面，若要更亮，請調高裝置亮度。",
+    "move": "也可以選圖，用一指移動、兩指縮放。圖片只留在裝置上，重新載入就會清除。",
+    "trace": "對好位置後按「鎖定」，長按鎖頭 1 秒解鎖。系統手勢仍然有效，請讓燈箱留在前景。"
+  },
+  "zh-CN": {
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "choose": "选图",
+    "lock": "锁定",
+    "light": "亮度",
+    "full": "全屏",
+    "less": "缩小",
+    "more": "放大",
+    "rotate": "旋转 90°",
+    "fit": "居中适应屏幕",
+    "hold": "长按锁图标 1 秒解锁",
+    "sleep": "屏幕可能自动关闭。",
+    "device": "需要更亮时，请调高设备亮度。",
+    "invalid": "无法打开，请尝试 JPG 或 PNG 图片。",
+    "unavailable": "无法全屏。",
+    "use": "把原稿放在亮面上，再盖上描图纸。滑块可以调暗画面，若要更亮，请调高设备亮度。",
+    "move": "也可以选图，单指移动、双指缩放。图片只留在设备上，刷新后清除。",
+    "trace": "对齐后锁定，长按锁图标 1 秒解锁。系统手势仍然有效，请让应用保持在前台。"
+  },
+  "ja": {
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "choose": "画像",
+    "lock": "ロック",
+    "light": "明るさ",
+    "full": "全画面",
+    "less": "縮小",
+    "more": "拡大",
+    "rotate": "90°回転",
+    "fit": "画面に合わせる",
+    "hold": "鍵を1秒長押しして解除",
+    "sleep": "画面が消えることがあります。",
+    "device": "さらに明るくするには端末の輝度を上げてください。",
+    "invalid": "JPG または PNG をお試しください。",
+    "unavailable": "全画面は利用できません。",
+    "use": "光る面に原稿を置き、その上に紙を重ねます。スライダーで暗くできます。もっと明るくするには端末の輝度を上げます。",
+    "move": "画像を選んで指で移動し、2本指で拡大縮小できます。画像は端末内だけで処理され、再読み込みで消えます。",
+    "trace": "位置を決めてロックします。鍵を1秒長押しすると解除できます。システムのジェスチャは有効です。画面を開いたままにしてください。"
+  },
+  "ko": {
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "choose": "사진",
+    "lock": "잠금",
+    "light": "밝기",
+    "full": "전체 화면",
+    "less": "축소",
+    "more": "확대",
+    "rotate": "90° 회전",
+    "fit": "화면에 맞춤",
+    "hold": "자물쇠를 1초간 눌러 잠금 해제",
+    "sleep": "화면이 꺼질 수 있습니다.",
+    "device": "더 밝게 하려면 기기 밝기를 높이세요.",
+    "invalid": "JPG 또는 PNG를 사용해 보세요.",
+    "unavailable": "전체 화면을 사용할 수 없습니다.",
+    "use": "밝은 화면에 원본을 놓고 그 위에 종이를 올리세요. 슬라이더로 어둡게 할 수 있습니다. 더 밝게 하려면 기기 밝기를 높이세요.",
+    "move": "사진을 선택해 손가락으로 옮기거나 두 손가락으로 확대 및 축소하세요. 사진은 기기 안에서만 처리되며 새로고침하면 사라집니다.",
+    "trace": "위치를 맞추고 잠그세요. 자물쇠를 1초간 누르면 풀립니다. 시스템 제스처는 계속 작동합니다. 앱을 열어 두세요."
+  },
+  "es": {
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "choose": "Imagen",
+    "lock": "Bloquear",
+    "light": "Brillo",
+    "full": "Pantalla completa",
+    "less": "Alejar",
+    "more": "Acercar",
+    "rotate": "Girar 90°",
+    "fit": "Ajustar",
+    "hold": "Mantén pulsado el candado 1 s para desbloquear",
+    "sleep": "La pantalla podría apagarse.",
+    "device": "Para más luz, sube el brillo del dispositivo.",
+    "invalid": "Prueba una imagen JPG o PNG.",
+    "unavailable": "Pantalla completa no disponible.",
+    "use": "Coloca el original sobre la luz y cúbrelo con papel. El deslizador atenúa la luz. Para más luz, sube el brillo del dispositivo.",
+    "move": "También puedes elegir una imagen. Arrastra para moverla y pellizca para ampliar. Se queda en el dispositivo y se borra al recargar.",
+    "trace": "Bloquea antes de calcar. Pulsa el candado 1 s para desbloquear. Los gestos del sistema siguen activos. Mantén la aplicación visible."
+  },
+  "pt": {
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "choose": "Imagem",
+    "lock": "Travar",
+    "light": "Brilho",
+    "full": "Tela cheia",
+    "less": "Diminuir",
+    "more": "Ampliar",
+    "rotate": "Girar 90°",
+    "fit": "Ajustar",
+    "hold": "Segure o cadeado por 1 s para destravar",
+    "sleep": "A tela pode apagar.",
+    "device": "Para mais luz, aumente o brilho do aparelho.",
+    "invalid": "Tente uma imagem JPG ou PNG.",
+    "unavailable": "Tela cheia indisponível.",
+    "use": "Ponha o original sobre a luz e cubra com papel. O controle reduz a luz. Para mais luz, aumente o brilho do aparelho.",
+    "move": "Ou escolha uma imagem. Arraste para mover e use dois dedos para ampliar. Ela fica no aparelho e desaparece ao recarregar.",
+    "trace": "Trave antes de traçar. Segure o cadeado por 1 s para destravar. Os gestos do sistema continuam ativos. Mantenha o app visível."
+  },
+  "fr": {
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "choose": "Image",
+    "lock": "Bloquer",
+    "light": "Luminosité",
+    "full": "Plein écran",
+    "less": "Réduire",
+    "more": "Agrandir",
+    "rotate": "Pivoter de 90°",
+    "fit": "Ajuster",
+    "hold": "Maintenez le cadenas 1 s pour déverrouiller",
+    "sleep": "L’écran peut s’éteindre.",
+    "device": "Pour plus de lumière, augmentez la luminosité de l’appareil.",
+    "invalid": "Essayez une image JPG ou PNG.",
+    "unavailable": "Plein écran indisponible.",
+    "use": "Posez l’original sur la surface éclairée et couvrez-le de papier. Le curseur atténue la lumière. Pour plus de lumière, augmentez la luminosité de l’appareil.",
+    "move": "Ou choisissez une image. Faites-la glisser et pincez pour zoomer. Elle reste sur cet appareil et disparaît au rechargement.",
+    "trace": "Bloquez avant de décalquer. Maintenez le cadenas 1 s pour déverrouiller. Les gestes système restent actifs. Gardez l’application visible."
+  },
+  "de": {
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "choose": "Bild",
+    "lock": "Sperren",
+    "light": "Helligkeit",
+    "full": "Vollbild",
+    "less": "Verkleinern",
+    "more": "Vergrößern",
+    "rotate": "Um 90° drehen",
+    "fit": "Einpassen",
+    "hold": "Zum Entsperren das Schloss 1 Sek. halten",
+    "sleep": "Der Bildschirm kann sich ausschalten.",
+    "device": "Für mehr Licht die Gerätehelligkeit erhöhen.",
+    "invalid": "Bitte JPG oder PNG versuchen.",
+    "unavailable": "Vollbild nicht verfügbar.",
+    "use": "Lege die Vorlage auf die Leuchtfläche und Papier darüber. Der Regler dimmt das Licht. Für mehr Licht die Gerätehelligkeit erhöhen.",
+    "move": "Oder wähle ein Bild. Ziehe zum Verschieben und zoome mit zwei Fingern. Das Bild bleibt auf dem Gerät und verschwindet beim Neuladen.",
+    "trace": "Vor dem Abpausen sperren. Zum Entsperren das Schloss 1 Sek. halten. Systemgesten bleiben aktiv. Lass die App im Vordergrund."
+  },
+  "it": {
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "choose": "Foto",
+    "lock": "Blocca",
+    "light": "Luminosità",
+    "full": "Schermo intero",
+    "less": "Riduci",
+    "more": "Ingrandisci",
+    "rotate": "Ruota di 90°",
+    "fit": "Adatta",
+    "hold": "Tieni premuto il lucchetto per 1 s per sbloccare",
+    "sleep": "Lo schermo potrebbe spegnersi.",
+    "device": "Per più luce, aumenta la luminosità del dispositivo.",
+    "invalid": "Prova un’immagine JPG o PNG.",
+    "unavailable": "Schermo intero non disponibile.",
+    "use": "Posa l’originale sulla luce e coprilo con un foglio. Il cursore attenua la luce. Per più luce, aumenta la luminosità del dispositivo.",
+    "move": "Oppure scegli un’immagine. Trascina per spostarla e usa due dita per lo zoom. Rimane sul dispositivo e scompare alla ricarica della pagina.",
+    "trace": "Blocca prima di ricalcare. Tieni premuto il lucchetto per 1 s per sbloccare. I gesti di sistema restano attivi. Tieni l’app in primo piano."
+  },
+  "ru": {
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "choose": "Фото",
+    "lock": "Замок",
+    "light": "Яркость",
+    "full": "Во весь экран",
+    "less": "Уменьшить",
+    "more": "Увеличить",
+    "rotate": "Повернуть на 90°",
+    "fit": "Вписать",
+    "hold": "Удерживайте замок 1 с для разблокировки",
+    "sleep": "Экран может погаснуть.",
+    "device": "Для усиления света увеличьте яркость устройства.",
+    "invalid": "Попробуйте JPG или PNG.",
+    "unavailable": "Полноэкранный режим недоступен.",
+    "use": "Положите оригинал на светлую поверхность и накройте бумагой. Ползунок приглушает свет. Чтобы усилить свет, увеличьте яркость устройства.",
+    "move": "Или выберите фото. Перетаскивайте его и меняйте масштаб двумя пальцами. Оно остаётся на устройстве и исчезает при перезагрузке страницы.",
+    "trace": "Перед обводкой нажмите замок. Удерживайте его 1 с для разблокировки. Системные жесты остаются активными. Не сворачивайте приложение."
+  },
+  "tr": {
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "choose": "Görsel",
+    "lock": "Kilitle",
+    "light": "Parlaklık",
+    "full": "Tam ekran",
+    "less": "Uzaklaştır",
+    "more": "Yakınlaştır",
+    "rotate": "90° döndür",
+    "fit": "Ekrana sığdır",
+    "hold": "Açmak için kilide 1 sn basın",
+    "sleep": "Ekran kapanabilir.",
+    "device": "Daha fazla ışık için cihaz parlaklığını artırın.",
+    "invalid": "JPG veya PNG deneyin.",
+    "unavailable": "Tam ekran kullanılamıyor.",
+    "use": "Orijinali ışıklı yüzeye koyup üzerine kâğıt yerleştirin. Kaydırıcı ışığı azaltır. Daha fazla ışık için cihaz parlaklığını artırın.",
+    "move": "Veya bir görsel seçin. Sürükleyerek taşıyın, iki parmakla boyutlandırın. Görsel cihazda kalır ve sayfa yenilenince silinir.",
+    "trace": "Çizmeden önce kilitleyin. Açmak için kilide 1 sn basın. Sistem hareketleri etkin kalır. Uygulamayı ön planda tutun."
+  },
+  "ar": {
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "choose": "صورة",
+    "lock": "قفل",
+    "light": "السطوع",
+    "full": "ملء الشاشة",
+    "less": "تصغير",
+    "more": "تكبير",
+    "rotate": "تدوير ٩٠°",
+    "fit": "ملاءمة الشاشة",
+    "hold": "اضغط على القفل لثانية واحدة لفتحه",
+    "sleep": "قد تنطفئ الشاشة.",
+    "device": "لمزيد من الضوء ارفع سطوع الجهاز.",
+    "invalid": "جرّب صورة JPG أو PNG.",
+    "unavailable": "ملء الشاشة غير متاح.",
+    "use": "ضع الأصل فوق السطح المضيء وغطّه بورقة. يخفف شريط التمرير الضوء. لمزيد من الضوء ارفع سطوع الجهاز.",
+    "move": "أو اختر صورة واسحبها لتحريكها واستخدم إصبعين لتكبيرها. تبقى على الجهاز وتختفي عند إعادة تحميل الصفحة.",
+    "trace": "اقفل قبل الرسم واضغط على القفل لثانية واحدة لفتحه. تظل إيماءات النظام فعالة. أبقِ التطبيق في الواجهة."
+  },
+  "hi": {
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "choose": "चित्र",
+    "lock": "लॉक",
+    "light": "चमक",
+    "full": "पूरी स्क्रीन",
+    "less": "छोटा करें",
+    "more": "बड़ा करें",
+    "rotate": "90° घुमाएँ",
+    "fit": "स्क्रीन में फ़िट करें",
+    "hold": "खोलने के लिए ताले को 1 सेकंड दबाएँ",
+    "sleep": "स्क्रीन बंद हो सकती है।",
+    "device": "अधिक रोशनी के लिए डिवाइस की चमक बढ़ाएँ।",
+    "invalid": "JPG या PNG आज़माएँ।",
+    "unavailable": "पूरी स्क्रीन उपलब्ध नहीं है।",
+    "use": "मूल चित्र को रोशनी पर रखें और उसके ऊपर कागज़ रखें। स्लाइडर रोशनी घटाता है। अधिक रोशनी के लिए डिवाइस की चमक बढ़ाएँ।",
+    "move": "या चित्र चुनें। खींचकर खिसकाएँ और दो उँगलियों से आकार बदलें। चित्र इसी डिवाइस पर रहता है और पेज फिर लोड करने पर हट जाता है।",
+    "trace": "ट्रेस करने से पहले लॉक करें। खोलने के लिए ताले को 1 सेकंड दबाएँ। सिस्टम के जेस्चर काम करते रहेंगे। ऐप सामने खुला रखें।"
+  },
+  "bn": {
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "choose": "ছবি",
+    "lock": "লক",
+    "light": "উজ্জ্বলতা",
+    "full": "পূর্ণ পর্দা",
+    "less": "ছোট করুন",
+    "more": "বড় করুন",
+    "rotate": "৯০° ঘোরান",
+    "fit": "পর্দায় মেলান",
+    "hold": "খুলতে তালা ১ সেকেন্ড চেপে রাখুন",
+    "sleep": "পর্দা বন্ধ হতে পারে।",
+    "device": "আরও আলোর জন্য ডিভাইসের উজ্জ্বলতা বাড়ান।",
+    "invalid": "JPG বা PNG দিয়ে চেষ্টা করুন।",
+    "unavailable": "পূর্ণ পর্দা পাওয়া যাচ্ছে না।",
+    "use": "আলোর ওপর মূল ছবি রেখে কাগজ দিয়ে ঢাকুন। স্লাইডার আলো কমায়। আরও আলোর জন্য ডিভাইসের উজ্জ্বলতা বাড়ান।",
+    "move": "অথবা ছবি বাছুন। টেনে সরান ও দুই আঙুলে আকার বদলান। ছবি ডিভাইসেই থাকে এবং পেজ আবার লোড করলে মুছে যায়।",
+    "trace": "আঁকার আগে লক করুন। খুলতে তালা ১ সেকেন্ড চেপে রাখুন। সিস্টেমের অঙ্গভঙ্গি সক্রিয় থাকবে। অ্যাপটি সামনে রাখুন।"
+  },
+  "id": {
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "choose": "Foto",
+    "lock": "Kunci",
+    "light": "Kecerahan",
+    "full": "Layar penuh",
+    "less": "Perkecil",
+    "more": "Perbesar",
+    "rotate": "Putar 90°",
+    "fit": "Sesuaikan",
+    "hold": "Tahan gembok 1 detik untuk membuka",
+    "sleep": "Layar mungkin mati.",
+    "device": "Untuk lebih terang, naikkan kecerahan perangkat.",
+    "invalid": "Coba gambar JPG atau PNG.",
+    "unavailable": "Layar penuh tidak tersedia.",
+    "use": "Letakkan gambar asli di atas cahaya dan tutup dengan kertas. Penggeser meredupkan cahaya. Untuk lebih terang, naikkan kecerahan perangkat.",
+    "move": "Atau pilih foto. Geser untuk memindahkan dan cubit untuk mengubah ukuran. Foto tetap di perangkat dan hilang saat halaman dimuat ulang.",
+    "trace": "Kunci sebelum menjiplak. Tahan gembok 1 detik untuk membuka. Gestur sistem tetap aktif. Biarkan aplikasi di latar depan."
+  },
+  "vi": {
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "choose": "Ảnh",
+    "lock": "Khóa",
+    "light": "Độ sáng",
+    "full": "Toàn màn hình",
+    "less": "Thu nhỏ",
+    "more": "Phóng to",
+    "rotate": "Xoay 90°",
+    "fit": "Vừa màn hình",
+    "hold": "Giữ ổ khóa 1 giây để mở khóa",
+    "sleep": "Màn hình có thể tắt.",
+    "device": "Muốn sáng hơn, hãy tăng độ sáng thiết bị.",
+    "invalid": "Hãy thử ảnh JPG hoặc PNG.",
+    "unavailable": "Không thể mở toàn màn hình.",
+    "use": "Đặt bản gốc lên mặt sáng rồi phủ giấy lên. Thanh trượt giúp giảm sáng. Muốn sáng hơn, hãy tăng độ sáng thiết bị.",
+    "move": "Hoặc chọn ảnh. Kéo để di chuyển và dùng hai ngón tay để thu phóng. Ảnh chỉ ở trên thiết bị và sẽ mất khi tải lại trang.",
+    "trace": "Khóa trước khi đồ hình. Giữ ổ khóa 1 giây để mở. Cử chỉ hệ thống vẫn hoạt động. Hãy giữ ứng dụng trên màn hình."
+  },
+  "th": {
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "choose": "รูปภาพ",
+    "lock": "ล็อก",
+    "light": "ความสว่าง",
+    "full": "เต็มจอ",
+    "less": "ย่อ",
+    "more": "ขยาย",
+    "rotate": "หมุน 90°",
+    "fit": "พอดีจอ",
+    "hold": "กดแม่กุญแจค้าง 1 วินาทีเพื่อปลดล็อก",
+    "sleep": "หน้าจออาจดับ",
+    "device": "หากต้องการแสงเพิ่ม ให้เพิ่มความสว่างของอุปกรณ์",
+    "invalid": "ลองใช้ไฟล์ JPG หรือ PNG",
+    "unavailable": "ไม่สามารถเปิดเต็มจอได้",
+    "use": "วางต้นฉบับบนพื้นสว่างแล้ววางกระดาษทับ แถบเลื่อนใช้ลดแสง หากต้องการแสงเพิ่ม ให้เพิ่มความสว่างของอุปกรณ์",
+    "move": "หรือเลือกรูปภาพ ลากเพื่อย้ายและใช้สองนิ้วเพื่อย่อขยาย ภาพอยู่ในอุปกรณ์นี้เท่านั้นและจะหายไปเมื่อโหลดหน้าใหม่",
+    "trace": "ล็อกก่อนลอกลาย กดแม่กุญแจค้าง 1 วินาทีเพื่อปลดล็อก ท่าทางของระบบยังทำงานอยู่ เปิดแอปไว้ด้านหน้า"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+// Version history in Help.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+  },
+  "zh-TW": {
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+  },
+  "zh-CN": {
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+  },
+  "ja": {
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+  },
+  "ko": {
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+  },
+  "es": {
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+  },
+  "pt": {
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+  },
+  "fr": {
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+  },
+  "de": {
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+  },
+  "it": {
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+  },
+  "ru": {
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+  },
+  "tr": {
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+  },
+  "ar": {
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+  },
+  "hi": {
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+  },
+  "bn": {
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+  },
+  "id": {
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+  },
+  "vi": {
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+  },
+  "th": {
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "moreApps": "See more apps by TaiOne ↗",
+    "moreAppsLabel": "See more apps by TaiOne (opens in a new tab)"
+  },
+  "zh-TW": {
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
+  },
+  "zh-CN": {
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）"
+  },
+  "ja": {
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）"
+  },
+  "ko": {
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+  },
+  "es": {
+    "moreApps": "Ver más apps de TaiOne ↗",
+    "moreAppsLabel": "Ver más apps de TaiOne (se abre en una nueva pestaña)"
+  },
+  "pt": {
+    "moreApps": "Ver mais apps de TaiOne ↗",
+    "moreAppsLabel": "Ver mais apps de TaiOne (abre em nova aba)"
+  },
+  "fr": {
+    "moreApps": "Voir d’autres applis de TaiOne ↗",
+    "moreAppsLabel": "Voir d’autres applis de TaiOne (s’ouvre dans un nouvel onglet)"
+  },
+  "de": {
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in neuem Tab)"
+  },
+  "it": {
+    "moreApps": "Scopri altre app di TaiOne ↗",
+    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "moreApps": "Другие приложения от TaiOne ↗",
+    "moreAppsLabel": "Другие приложения от TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
+    "moreAppsLabel": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
+  },
+  "ar": {
+    "moreApps": "عرض تطبيقات أخرى من TaiOne ↗",
+    "moreAppsLabel": "عرض تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+  },
+  "bn": {
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "moreAppsLabel": "Lihat aplikasi TaiOne lainnya (buka di tab baru)"
+  },
+  "vi": {
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong tab mới)"
+  },
+  "th": {
+    "moreApps": "ดูแอปอื่นๆ ของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่นๆ ของ TaiOne (เปิดในแท็บใหม่)"
+  }
+})) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share this tool",
+    "shareCopied": "Link copied.",
+    "shareFallback": "Copy this link:",
+    "use": "Place your original on the light, then cover it with paper. The **slider** dims the page. For more light, **raise device brightness**.",
+    "move": "Or choose an **Image**. Drag to move and pinch to zoom. It **stays on this device** and clears on reload.",
+    "trace": "Tap **Lock** before tracing. **Hold the lock for 1 second** to unlock. System gestures still work. Keep the app visible."
+  },
+  "zh-TW": {
+    "share": "分享這個工具",
+    "shareCopied": "已複製連結。",
+    "shareFallback": "請複製連結：",
+    "use": "把原稿平放在亮面上，再覆上描圖紙。**滑桿**可以調暗畫面，若要更亮，請**調高裝置亮度**。",
+    "move": "也可以按**選圖**，用一指移動、兩指縮放。圖片**只留在裝置上**，重新載入就會清除。",
+    "trace": "對好位置後按**鎖定**，**長按鎖頭 1 秒**解鎖。系統手勢仍然有效，請讓燈箱留在前景。"
+  },
+  "zh-CN": {
+    "share": "分享这个工具",
+    "shareCopied": "已复制链接。",
+    "shareFallback": "请复制链接：",
+    "use": "把原稿放在亮面上，再盖上描图纸。**滑块**可以调暗画面，若要更亮，请**调高设备亮度**。",
+    "move": "也可以点**选图**，单指移动、双指缩放。图片**只留在设备上**，刷新后清除。",
+    "trace": "对齐后点**锁定**，**长按锁图标 1 秒**解锁。系统手势仍然有效，请让应用保持在前台。"
+  },
+  "ja": {
+    "share": "このツールを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFallback": "このリンクをコピー：",
+    "use": "光る面に原稿を置き、その上に紙を重ねます。**スライダー**で暗くできます。もっと明るくするには**端末の輝度を上げます**。",
+    "move": "**画像**を選んで指で移動し、2本指で拡大縮小できます。画像は**端末内だけで処理**され、再読み込みで消えます。",
+    "trace": "位置を決めて**ロック**します。**鍵を1秒長押し**すると解除できます。システムのジェスチャは有効です。画面を開いたままにしてください。"
+  },
+  "ko": {
+    "share": "이 도구 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFallback": "링크 복사:",
+    "use": "밝은 화면에 원본을 놓고 그 위에 종이를 올리세요. **슬라이더**로 어둡게 할 수 있습니다. 더 밝게 하려면 **기기 밝기를 높이세요**.",
+    "move": "**사진**을 선택해 손가락으로 옮기거나 두 손가락으로 확대 및 축소하세요. 사진은 **기기 안에서만 처리**되며 새로고침하면 사라집니다.",
+    "trace": "위치를 맞추고 **잠금**을 누르세요. **자물쇠를 1초간 누르면** 풀립니다. 시스템 제스처는 계속 작동합니다. 앱을 열어 두세요."
+  },
+  "es": {
+    "share": "Compartir esta herramienta",
+    "shareCopied": "Enlace copiado.",
+    "shareFallback": "Copia este enlace:",
+    "use": "Coloca el original sobre la luz y cúbrelo con papel. El **deslizador** atenúa la luz. Para más luz, **sube el brillo del dispositivo**.",
+    "move": "También puedes elegir una **imagen**. Arrastra para moverla y pellizca para ampliar. **Se queda en el dispositivo** y se borra al recargar.",
+    "trace": "**Bloquea** antes de calcar. **Pulsa el candado 1 s** para desbloquear. Los gestos del sistema siguen activos. Mantén la aplicación visible."
+  },
+  "pt": {
+    "share": "Compartilhar esta ferramenta",
+    "shareCopied": "Link copiado.",
+    "shareFallback": "Copie este link:",
+    "use": "Ponha o original sobre a luz e cubra com papel. O **controle** reduz a luz. Para mais luz, **aumente o brilho do aparelho**.",
+    "move": "Ou escolha uma **imagem**. Arraste para mover e use dois dedos para ampliar. Ela **fica no aparelho** e desaparece ao recarregar.",
+    "trace": "**Trave** antes de traçar. **Segure o cadeado por 1 s** para destravar. Os gestos do sistema continuam ativos. Mantenha o app visível."
+  },
+  "fr": {
+    "share": "Partager cet outil",
+    "shareCopied": "Lien copié.",
+    "shareFallback": "Copiez ce lien :",
+    "use": "Posez l’original sur la surface éclairée et couvrez-le de papier. Le **curseur** atténue la lumière. Pour plus de lumière, **augmentez la luminosité de l’appareil**.",
+    "move": "Ou choisissez une **image**. Faites-la glisser et pincez pour zoomer. Elle **reste sur cet appareil** et disparaît au rechargement.",
+    "trace": "**Bloquez** avant de décalquer. **Maintenez le cadenas 1 s** pour déverrouiller. Les gestes système restent actifs. Gardez l’application visible."
+  },
+  "de": {
+    "share": "Dieses Tool teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFallback": "Diesen Link kopieren:",
+    "use": "Lege die Vorlage auf die Leuchtfläche und Papier darüber. Der **Regler** dimmt das Licht. Für mehr Licht **die Gerätehelligkeit erhöhen**.",
+    "move": "Oder wähle ein **Bild**. Ziehe zum Verschieben und zoome mit zwei Fingern. Das Bild **bleibt auf dem Gerät** und verschwindet beim Neuladen.",
+    "trace": "Vor dem Abpausen **sperren**. Zum Entsperren **das Schloss 1 Sek. halten**. Systemgesten bleiben aktiv. Lass die App im Vordergrund."
+  },
+  "it": {
+    "share": "Condividi questo strumento",
+    "shareCopied": "Link copiato.",
+    "shareFallback": "Copia questo link:",
+    "use": "Posa l’originale sulla luce e coprilo con un foglio. Il **cursore** attenua la luce. Per più luce, **aumenta la luminosità del dispositivo**.",
+    "move": "Oppure scegli un’**immagine**. Trascina per spostarla e usa due dita per lo zoom. **Rimane sul dispositivo** e scompare alla ricarica della pagina.",
+    "trace": "**Blocca** prima di ricalcare. **Tieni premuto il lucchetto per 1 s** per sbloccare. I gesti di sistema restano attivi. Tieni l’app in primo piano."
+  },
+  "ru": {
+    "share": "Поделиться инструментом",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFallback": "Скопируйте ссылку:",
+    "use": "Положите оригинал на светлую поверхность и накройте бумагой. **Ползунок** приглушает свет. Чтобы усилить свет, **увеличьте яркость устройства**.",
+    "move": "Или выберите **фото**. Перетаскивайте его и меняйте масштаб двумя пальцами. Оно **остаётся на устройстве** и исчезает при перезагрузке страницы.",
+    "trace": "Перед обводкой нажмите **замок**. **Удерживайте его 1 с** для разблокировки. Системные жесты остаются активными. Не сворачивайте приложение."
+  },
+  "tr": {
+    "share": "Bu aracı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFallback": "Bu bağlantıyı kopyalayın:",
+    "use": "Orijinali ışıklı yüzeye koyup üzerine kâğıt yerleştirin. **Kaydırıcı** ışığı azaltır. Daha fazla ışık için **cihaz parlaklığını artırın**.",
+    "move": "Veya bir **görsel** seçin. Sürükleyerek taşıyın, iki parmakla boyutlandırın. Görsel **cihazda kalır** ve sayfa yenilenince silinir.",
+    "trace": "Çizmeden önce **kilitleyin**. Açmak için **kilide 1 sn basın**. Sistem hareketleri etkin kalır. Uygulamayı ön planda tutun."
+  },
+  "ar": {
+    "share": "مشاركة هذه الأداة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFallback": "انسخ هذا الرابط:",
+    "use": "ضع الأصل فوق السطح المضيء وغطّه بورقة. يخفف **شريط التمرير** الضوء. لمزيد من الضوء **ارفع سطوع الجهاز**.",
+    "move": "أو اختر **صورة** واسحبها لتحريكها واستخدم إصبعين لتكبيرها. **تبقى على الجهاز** وتختفي عند إعادة تحميل الصفحة.",
+    "trace": "**اقفل** قبل الرسم و**اضغط على القفل لثانية واحدة** لفتحه. تظل إيماءات النظام فعالة. أبقِ التطبيق في الواجهة."
+  },
+  "hi": {
+    "share": "यह टूल साझा करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFallback": "यह लिंक कॉपी करें:",
+    "use": "मूल चित्र को रोशनी पर रखें और उसके ऊपर कागज़ रखें। **स्लाइडर** रोशनी घटाता है। अधिक रोशनी के लिए **डिवाइस की चमक बढ़ाएँ**।",
+    "move": "या **चित्र** चुनें। खींचकर खिसकाएँ और दो उँगलियों से आकार बदलें। चित्र **इसी डिवाइस पर रहता है** और पेज फिर लोड करने पर हट जाता है।",
+    "trace": "ट्रेस करने से पहले **लॉक** करें। खोलने के लिए **ताले को 1 सेकंड दबाएँ**। सिस्टम के जेस्चर काम करते रहेंगे। ऐप सामने खुला रखें।"
+  },
+  "bn": {
+    "share": "এই টুলটি শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFallback": "এই লিঙ্কটি কপি করুন:",
+    "use": "আলোর ওপর মূল ছবি রেখে কাগজ দিয়ে ঢাকুন। **স্লাইডার** আলো কমায়। আরও আলোর জন্য **ডিভাইসের উজ্জ্বলতা বাড়ান**।",
+    "move": "অথবা **ছবি** বাছুন। টেনে সরান ও দুই আঙুলে আকার বদলান। ছবি **ডিভাইসেই থাকে** এবং পেজ আবার লোড করলে মুছে যায়।",
+    "trace": "আঁকার আগে **লক** করুন। খুলতে **তালা ১ সেকেন্ড চেপে রাখুন**। সিস্টেমের অঙ্গভঙ্গি সক্রিয় থাকবে। অ্যাপটি সামনে রাখুন।"
+  },
+  "id": {
+    "share": "Bagikan alat ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFallback": "Salin tautan ini:",
+    "use": "Letakkan gambar asli di atas cahaya dan tutup dengan kertas. **Penggeser** meredupkan cahaya. Untuk lebih terang, **naikkan kecerahan perangkat**.",
+    "move": "Atau pilih **foto**. Geser untuk memindahkan dan cubit untuk mengubah ukuran. Foto **tetap di perangkat** dan hilang saat halaman dimuat ulang.",
+    "trace": "**Kunci** sebelum menjiplak. **Tahan gembok 1 detik** untuk membuka. Gestur sistem tetap aktif. Biarkan aplikasi di latar depan."
+  },
+  "vi": {
+    "share": "Chia sẻ công cụ này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFallback": "Sao chép liên kết này:",
+    "use": "Đặt bản gốc lên mặt sáng rồi phủ giấy lên. **Thanh trượt** giúp giảm sáng. Muốn sáng hơn, hãy **tăng độ sáng thiết bị**.",
+    "move": "Hoặc chọn **ảnh**. Kéo để di chuyển và dùng hai ngón tay để thu phóng. Ảnh **chỉ ở trên thiết bị** và sẽ mất khi tải lại trang.",
+    "trace": "**Khóa** trước khi đồ hình. **Giữ ổ khóa 1 giây** để mở. Cử chỉ hệ thống vẫn hoạt động. Hãy giữ ứng dụng trên màn hình."
+  },
+  "th": {
+    "share": "แชร์เครื่องมือนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFallback": "คัดลอกลิงก์นี้:",
+    "use": "วางต้นฉบับบนพื้นสว่างแล้ววางกระดาษทับ **แถบเลื่อน**ใช้ลดแสง หากต้องการแสงเพิ่ม ให้**เพิ่มความสว่างของอุปกรณ์**",
+    "move": "หรือเลือก**รูปภาพ** ลากเพื่อย้ายและใช้สองนิ้วเพื่อย่อขยาย ภาพ**อยู่ในอุปกรณ์นี้เท่านั้น**และจะหายไปเมื่อโหลดหน้าใหม่",
+    "trace": "**ล็อก**ก่อนลอกลาย **กดแม่กุญแจค้าง 1 วินาที**เพื่อปลดล็อก ท่าทางของระบบยังทำงานอยู่ เปิดแอปไว้ด้านหน้า"
+  }
+})) Object.assign(messages[code],labels);
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Lightbox",
+  "zh-TW": "描圖燈箱",
+  "zh-CN": "描图灯箱",
+  "ja": "トレース台",
+  "ko": "라이트박스",
+  "es": "Mesa de luz",
+  "pt": "Mesa de luz",
+  "fr": "Table lumineuse",
+  "de": "Leuchttisch",
+  "it": "Tavolo luminoso",
+  "ru": "Световой стол",
+  "tr": "Işıklı masa",
+  "ar": "لوحة إضاءة",
+  "hi": "लाइटबॉक्स",
+  "bn": "লাইটবক্স",
+  "id": "Kotak cahaya",
+  "vi": "Bàn sáng",
+  "th": "กล่องไฟ"
+};
+
+function updateInstallName(code) {
+  const name = homeNames[code];
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'webLightbox.language';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const plate = el('plate');
+let picture = el('picture');
+const unit = el('unit');
+const unlock = el('unlock');
+const expand = el('expand');
+const root = document.documentElement;
+const light = el('light');
+let t, locked = false;
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:webLightbox:v013:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function renderRich(node, text) {
+  if (!text || !text.includes('**')) { node.textContent = text || ''; return; }
+  node.replaceChildren();
+  const parts = text.split(/\*\*([^*]+)\*\*/g);
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else node.append(parts[i]);
+  }
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  root.lang = code;
+  updateInstallName(code);
+  const brand = el('brand');
+  if (brand) brand.textContent = homeNames[code];
+  root.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  el('current').textContent = t.name;
+  for (const node of document.querySelectorAll('[data-label]')) {
+    node.title = t[node.dataset.label];
+    node.setAttribute('aria-label', node.title);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) renderRich(node, t[node.dataset.text]);
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webLightbox:v013:' + storageKey, choice);
+    else localStorage.removeItem('archive:webLightbox:v013:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+const shareBtn = el('share');
+const shareStatus = el('shareStatus');
+let shareDismiss;
+function showShareStatus(key, suffix = '') {
+  clearTimeout(shareDismiss);
+  if (!shareStatus) return;
+  if (!key) {
+    delete shareStatus.dataset.text;
+    shareStatus.textContent = '';
+    return;
+  }
+  if (suffix) {
+    delete shareStatus.dataset.text;
+    shareStatus.textContent = t[key] + ' ' + suffix;
+  } else {
+    shareStatus.dataset.text = key;
+    shareStatus.textContent = t[key];
+    shareDismiss = setTimeout(() => showShareStatus(''), 3500);
+  }
+}
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const url = 'https://peterkuo.github.io/lightbox/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: homeNames[code], url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showShareStatus('shareCopied');
+    } catch {
+      showShareStatus('shareFallback', url);
+    }
+  };
+}
+translate();
+
+let dismiss;
+function notify(message) {
+  clearTimeout(dismiss);
+  el('notice').hidden = !message;
+  el('notice').textContent = message;
+  if (message) dismiss = setTimeout(() => notify(''), 3500);
+}
+function dim() {
+  const value = light.valueAsNumber;
+  const shade = value + '%';
+  root.style.setProperty('--shade', shade);
+  root.style.setProperty('--paper', 'rgb(' + [shade, shade, shade].join(',') + ')');
+  light.style.setProperty('--fill', ((value - 10) / 90 * 100) + '%');
+  el('percent').textContent = shade;
+  light.setAttribute('aria-valuetext', shade);
+}
+light.oninput = dim;
+light.onchange = () => { if (+light.value === 100) notify(t.device); };
+dim();
+
+expand.hidden = !document.fullscreenEnabled;
+expand.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await root.requestFullscreen();
+  } catch { notify(t.unavailable); }
+};
+document.onfullscreenchange = () => {
+  const full = Boolean(document.fullscreenElement);
+  expand.setAttribute('aria-pressed', String(full));
+  el('corners').setAttribute('d', full
+    ? 'M9 4v5H4m16 0h-5V4m0 16v-5h5m-16 0h5v5'
+    : 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
+};
+
+// Keep the plate in the layout while locked. Its center is the origin for
+// both pointer gestures and rendering, even when the surrounding bezel fades.
+const points = new Map();
+const view = { x: 0, y: 0, zoom: 1, turn: 0 };
+const clamp = (n, limit) => Math.min(limit, Math.max(-limit, n));
+function draw() {
+  if (picture.hidden) return;
+  const w = plate.clientWidth, h = plate.clientHeight;
+  if (!w || !h) return;
+  const sideways = view.turn % 2;
+  const iw = sideways ? picture.height : picture.width;
+  const ih = sideways ? picture.width : picture.height;
+  const scale = view.zoom * Math.min(w / iw, h / ih);
+  view.x = clamp(view.x, Math.max(w + iw * scale - 96, 0) / 2);
+  view.y = clamp(view.y, Math.max(h + ih * scale - 96, 0) / 2);
+  picture.style.transform = 'translate(-50%, -50%) translate(' + view.x + 'px,' + view.y +
+    'px) rotate(' + view.turn * 90 + 'deg) scale(' + scale + ')';
+}
+function fit() {
+  Object.assign(view, { x: 0, y: 0, zoom: 1 });
+  draw();
+}
+function zoom(factor, x = 0, y = 0) {
+  const next = Math.max(.15, Math.min(12, view.zoom * factor));
+  view.x = x + (view.x - x) * next / view.zoom;
+  view.y = y + (view.y - y) * next / view.zoom;
+  view.zoom = next;
+  draw();
+}
+new ResizeObserver(draw).observe(plate);
+el('fit').onclick = fit;
+el('rotate').onclick = () => { view.turn = (view.turn + 1) % 4; fit(); };
+el('more').onclick = () => zoom(1.2);
+el('less').onclick = () => zoom(1 / 1.2);
+plate.onkeydown = event => {
+  if (locked) return;
+  const delta = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] }[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  view.x += delta[0] * (event.shiftKey ? 10 : 1);
+  view.y += delta[1] * (event.shiftKey ? 10 : 1);
+  draw();
+};
+
+let revision = 0;
+el('remove').onclick = () => {
+  revision++;
+  picture.hidden = el('edit').hidden = true;
+  picture.width = picture.height = 0;
+  points.clear();
+  el('choose').focus();
+};
+el('choose').onclick = () => el('file').click();
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const request = ++revision;
+  const url = URL.createObjectURL(file);
+  try {
+    if (file.type.includes('svg') || /\.svgz?$/i.test(file.name)) throw Error();
+    const image = new Image();
+    image.setAttribute('src', url);
+    await image.decode();
+    if (locked || request !== revision) return;
+    if (!image.naturalWidth || !image.naturalHeight) throw Error();
+    // Snapshot a single frame and cap canvas memory on high-resolution phones.
+    const ratio = Math.min(1, 4096 / Math.max(image.naturalWidth, image.naturalHeight));
+    const buffer = picture.cloneNode(false);
+    buffer.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+    buffer.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+    buffer.getContext('2d').drawImage(image, 0, 0, buffer.width, buffer.height);
+    picture.replaceWith(buffer);
+    picture.width = 0;
+    picture = buffer;
+    picture.hidden = el('edit').hidden = false;
+    points.clear();
+    view.turn = 0;
+    fit();
+    notify('');
+  } catch {
+    if (request === revision && !locked) notify(t.invalid);
+  } finally { URL.revokeObjectURL(url); }
+};
+
+function gesture() {
+  const [a, b = a] = points.values();
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.hypot(a.x-b.x,a.y-b.y) };
+}
+function relative(event) {
+  const r = plate.getBoundingClientRect();
+  return { x:event.clientX-r.left-r.width/2, y:event.clientY-r.top-r.height/2 };
+}
+plate.onpointerdown = event => {
+  if (locked || picture.hidden || event.button || points.size >= 2) return;
+  plate.setPointerCapture(event.pointerId);
+  points.set(event.pointerId, relative(event));
+};
+plate.onpointermove = event => {
+  if (!points.has(event.pointerId) || locked) return;
+  const before = gesture();
+  points.set(event.pointerId, relative(event));
+  const now = gesture();
+  view.x += now.x - before.x;
+  view.y += now.y - before.y;
+  zoom(before.span > 2 ? now.span / before.span : 1, now.x, now.y);
+};
+plate.onpointerup = plate.onpointercancel = plate.onlostpointercapture =
+  event => points.delete(event.pointerId);
+plate.onwheel = event => {
+  if (locked || picture.hidden || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  const { x, y } = relative(event);
+  zoom(Math.exp(-event.deltaY * .002), x, y);
+};
+
+// Screen wake is best effort. Release late grants after an unlock or tab switch.
+let wake, generation = 0;
+async function keepAwake() {
+  const token = ++generation;
+  if (!locked || document.hidden) {
+    wake?.release().catch(() => {});
+    wake = null;
+    return;
+  }
+  try {
+    const lease = await navigator.wakeLock.request('screen');
+    if (generation !== token) { await lease.release(); return; }
+    wake = lease;
+    lease.onrelease = () => {
+      if (wake !== lease) return;
+      wake = null;
+      if (locked && !document.hidden) notify(t.hold + ' · ' + t.sleep);
+    };
+  } catch {
+    if (generation === token) notify(t.hold + ' · ' + t.sleep);
+  }
+}
+document.addEventListener('visibilitychange', keepAwake);
+function setLock(next) {
+  cancelHold();
+  locked = next;
+  revision++;
+  points.clear();
+  root.classList.toggle('locked', locked);
+  unit.inert = locked;
+  unlock.hidden = !locked;
+  notify(locked ? t.hold : '');
+  (locked ? unlock : el('lock')).focus({ preventScroll:true });
+  keepAwake();
+}
+el('lock').onclick = () => setLock(true);
+let holdTimer;
+function cancelHold() {
+  clearTimeout(holdTimer);
+  unlock.classList.remove('holding');
+}
+unlock.onpointerdown = event => {
+  if (event.button || !event.isPrimary) return;
+  unlock.setPointerCapture(event.pointerId);
+  unlock.classList.add('holding');
+  holdTimer = setTimeout(() => setLock(false), 1000);
+};
+unlock.onpointermove = event => {
+  if (!unlock.hasPointerCapture(event.pointerId)) return;
+  const r = unlock.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) cancelHold();
+};
+unlock.onpointerup = unlock.onpointercancel = unlock.onlostpointercapture = cancelHold;
+unlock.oncontextmenu = event => event.preventDefault();
+unlock.onclick = event => {
+  if (!locked) return;
+  if (event.detail === 0) setLock(false);
+  else notify(t.hold);
+};
+window.addEventListener('blur', cancelHold);
+document.addEventListener('keydown', event => {
+  if (locked && event.key === 'Escape') setLock(false);
+});
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'lightbox-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 const el = id => document.getElementById(id);
 const storageKey = 'webLightbox.language';
+const SCHEMA_VERSION = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const plate = el('plate');
@@ -11,9 +12,50 @@ const unlock = el('unlock');
 const expand = el('expand');
 const root = document.documentElement;
 const light = el('light');
+const recovery = el('recovery');
+function showRecovery() {
+  if (!recovery) return;
+  const text = el('recoveryText');
+  if (text && t?.errorTitle) text.textContent = t.errorTitle;
+  recovery.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (typeof event.message === 'string' && event.message.startsWith('ResizeObserver loop')) return;
+  showRecovery();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (event.reason?.name === 'AbortError') return;
+  showRecovery();
+});
+el('recoveryReset')?.addEventListener('click', () => {
+  try { localStorage.removeItem(storageKey); } catch {}
+  location.reload();
+});
+el('recoveryReload')?.addEventListener('click', () => location.reload());
+function readStoredLanguage() {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return null;
+    const direct = matchLanguage(raw);
+    if (direct) return direct;
+    if (raw.trim().startsWith('{')) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.schemaVersion === SCHEMA_VERSION && typeof parsed.language === 'string') {
+        return matchLanguage(parsed.language);
+      }
+    }
+  } catch {}
+  return null;
+}
+function writeStoredLanguage(value) {
+  try {
+    if (value) localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: SCHEMA_VERSION, language: value }));
+    else localStorage.removeItem(storageKey);
+  } catch {}
+}
 let t, locked = false;
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+choice ||= readStoredLanguage();
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -51,10 +93,7 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  writeStoredLanguage(choice);
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -66,28 +105,45 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
 const shareBtn = el('share');
 const shareStatus = el('shareStatus');
+const shareToast = el('shareToast');
 let shareDismiss;
-function showShareStatus(key, suffix = '') {
+function showShareToast(key) {
   clearTimeout(shareDismiss);
-  if (!shareStatus) return;
+  if (!shareToast) return;
   if (!key) {
-    delete shareStatus.dataset.text;
-    shareStatus.textContent = '';
+    shareToast.classList.remove('visible');
     return;
   }
-  if (suffix) {
-    delete shareStatus.dataset.text;
-    shareStatus.textContent = t[key] + ' ' + suffix;
-  } else {
-    shareStatus.dataset.text = key;
-    shareStatus.textContent = t[key];
-    shareDismiss = setTimeout(() => showShareStatus(''), 3500);
-  }
+  shareToast.dataset.text = key;
+  shareToast.textContent = t[key];
+  shareToast.classList.add('visible');
+  shareDismiss = setTimeout(() => shareToast.classList.remove('visible'), 1800);
 }
+function showShareFallback(url) {
+  if (!shareStatus) return;
+  shareStatus.replaceChildren();
+  const label = document.createElement('span');
+  label.dataset.text = 'shareFallback';
+  label.textContent = t.shareFallback;
+  const field = document.createElement('input');
+  field.type = 'text';
+  field.readOnly = true;
+  field.className = 'share-url';
+  field.dir = 'ltr';
+  field.value = url;
+  field.setAttribute('aria-label', t.shareFallback);
+  field.onclick = () => field.select();
+  shareStatus.append(label, field);
+}
+dialog.addEventListener('close', () => {
+  showShareToast('');
+  if (shareStatus) shareStatus.replaceChildren();
+});
 if (shareBtn) {
   shareBtn.onclick = async () => {
     const code = choice || detectLanguage(navigator.languages, navigator.language);
     const url = 'https://peterkuo.github.io/lightbox/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+    if (shareStatus) shareStatus.replaceChildren();
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: homeNames[code], url });
@@ -98,9 +154,9 @@ if (shareBtn) {
     }
     try {
       await navigator.clipboard.writeText(url);
-      showShareStatus('shareCopied');
+      showShareToast('shareCopied');
     } catch {
-      showShareStatus('shareFallback', url);
+      showShareFallback(url);
     }
   };
 }
@@ -212,7 +268,9 @@ el('file').onchange = async event => {
     const buffer = picture.cloneNode(false);
     buffer.width = Math.max(1, Math.round(image.naturalWidth * ratio));
     buffer.height = Math.max(1, Math.round(image.naturalHeight * ratio));
-    buffer.getContext('2d').drawImage(image, 0, 0, buffer.width, buffer.height);
+    const ctx = buffer.getContext('2d');
+    if (!ctx) throw Error();
+    ctx.drawImage(image, 0, 0, buffer.width, buffer.height);
     picture.replaceWith(buffer);
     picture.width = 0;
     picture = buffer;
@@ -318,5 +376,15 @@ unlock.onclick = event => {
 };
 window.addEventListener('blur', cancelHold);
 document.addEventListener('keydown', event => {
-  if (locked && event.key === 'Escape') setLock(false);
+  if (locked && event.key === 'Escape') {
+    setLock(false);
+    return;
+  }
+  if (locked || dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+  const tag = event.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
+  if (event.key === '?') {
+    event.preventDefault();
+    dialog.showModal();
+  }
 });

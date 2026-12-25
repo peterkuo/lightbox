@@ -1,5 +1,21 @@
 # lightbox 接手紀錄
 
+## v014 R2 規範升級、防禦性穩健化、UI 打磨與 CI（2026-12-25）
+
+- **四層知識庫**：將 [KNOWLEDGE.md](KNOWLEDGE.md) 升級為 `webapp-kit` `d6540e5` 最新四層結構（保留既有憲法原則、補入給人看的技術真相與決策依據，精簡 ≤ 150 行）。
+- **防禦性前端穩健性**：
+  - `app.js`：`webLightbox.language` 讀寫包 `try/catch` 並支援 `schemaVersion: 1` JSON 格式（相容遷移舊純字串、損毀 JSON 安全降級不白屏）；遵循 `history.mjs` 隔離正則，僅使用字面 `getItem`/`setItem`/`removeItem`。
+  - 新增全域 `window.error`（略過 benign `ResizeObserver loop`）與 `unhandledrejection`（略過 `AbortError`）逃生出口 `#recovery`（含 18 語系翻譯、`重設設定` 移除 `storageKey` 後重載、`重新載入` 兩顆 ≥ 44px 按鈕，正常畫面隱藏）。
+  - `file.onchange` 補上 `getContext('2d')` 空值防護；確認零外部執行期 CDN 依賴（Zero CDN Drift）。
+- **系列一致性、R053 微互動與 UI 打磨**：
+  - `style.css` 導入共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--ink-muted`、`--accent`、`--accent-warm`、`--accent-glow`、`--line`、`--radius`、`--tap-min: 44px`）、`@media (prefers-reduced-motion: reduce)`（長按鎖頭仍保留無動畫琥珀填滿視覺回饋）；`.byline` 對比度由 `#706f67`（4.20:1）提升為 `#5b5c55`（5.57:1，符合 WCAG AA）。
+  - R053 `#share`（置於「？」說明頁頂端，維持主畫面極簡）：複製成功改為 `<dialog>` top-layer 內 `position: fixed` `#shareToast`，不擠動任何排版且約 1.8 秒自動淡出；剪貼簿不可用時降級顯示可點擊全選的 `input.share-url`（不含私人參數）。
+  - 補齊 `?` 快捷鍵開啟說明（配合原生 `Esc` 關閉、`Ctrl/⌘+S` 下載離線單檔）；打磨對話框頂列分隔線、backdrop blur、懸浮 `#edit` 毛玻璃工具列、`#offline` 排版與滑桿按壓光環。
+  - `index.html` 補齊 `og:type`、`og:title`、`og:description`（`og:url`、`og:image` 僅放線上 `web:head`，避免進入 `offline.html`）。
+- **CI 與舊版封存**：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`（支援桌面/手機無頭煙霧測試與 `--url` 線上檢查，`verify.mjs` 擴充覆蓋 OG、Design Tokens、`prefers-reduced-motion`、`schemaVersion`、逃生出口、`?` 快捷鍵與 `#shareToast`）；以 `tools/history.mjs` 封存 `v013`（`3b69735`）至 `history/v013.html` 並重建 `v014` `offline.html`。
+- **驗證結果**：`node --test tools/verify.mjs` **14/14 PASS**；無頭 Edge CDP 驗證 `1280×800`、`390×844`、`320×568` × 18 語系（含展開歷史版本、`?`/`Esc`、`#share` 1.8s 不擠版面 Toast 與備援輸入框、`schemaVersion: 1`/舊字串/損毀 JSON、上傳/縮放/旋轉/鎖定解鎖穩定度/調光/清除、`#recovery` 逃生出口與 `file:// offline.html`）全部 PASS，0 `console.error`/0 `pageerror`/0 失敗請求/0 水平溢位。
+- **待測與下一步**：實機待測 iPhone/iPad Safari 與 Android Chrome；本輪不修改 `webApps` 公開清單（由協調者統一批次同步）。
+
 ## v013 專家收斂與穩定性修補（2026-12-25）
 
 - **穩定性修補**：`app.js` `draw()` 新增 `if (!w || !h) return;` 防止視窗最小化／背景化觸發 `0×0` 尺寸回呼而重置使用者對齊好的底圖位移；`file.onchange` 補上 `0×0` 損壞圖檔防護；`sw.js` 與 `site.js` 補齊 **R037**（從公開清單帶 `from=webApps` 開啟時強制走瀏覽器自動更新快取並清除 `from`/`__launch` 參數）。

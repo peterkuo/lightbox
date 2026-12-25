@@ -1110,3 +1110,96 @@ for (const [code, labels] of Object.entries({
     "trace": "**ล็อก**ก่อนลอกลาย **กดแม่กุญแจค้าง 1 วินาที**เพื่อปลดล็อก ท่าทางของระบบยังทำงานอยู่ เปิดแอปไว้ด้านหน้า"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "errorTitle": "Something went wrong. You can reset saved settings or reload.",
+    "resetSettings": "Reset settings",
+    "reloadApp": "Reload"
+  },
+  "zh-TW": {
+    "errorTitle": "發生未預期的錯誤。你可以重設設定或重新載入。",
+    "resetSettings": "重設設定",
+    "reloadApp": "重新載入"
+  },
+  "zh-CN": {
+    "errorTitle": "发生意外错误。你可以重置设置或重新加载。",
+    "resetSettings": "重置设置",
+    "reloadApp": "重新加载"
+  },
+  "ja": {
+    "errorTitle": "予期しないエラーが発生しました。設定をリセットするか再読み込みできます。",
+    "resetSettings": "設定をリセット",
+    "reloadApp": "再読み込み"
+  },
+  "ko": {
+    "errorTitle": "예기치 않은 오류가 발생했습니다. 설정을 초기화하거나 다시 불러올 수 있습니다.",
+    "resetSettings": "설정 초기화",
+    "reloadApp": "다시 불러오기"
+  },
+  "es": {
+    "errorTitle": "Algo salió mal. Puedes restablecer los ajustes o recargar la página.",
+    "resetSettings": "Restablecer ajustes",
+    "reloadApp": "Recargar"
+  },
+  "pt": {
+    "errorTitle": "Algo deu errado. Você pode redefinir as configurações ou recarregar.",
+    "resetSettings": "Redefinir configurações",
+    "reloadApp": "Recarregar"
+  },
+  "fr": {
+    "errorTitle": "Une erreur est survenue. Vous pouvez réinitialiser les réglages ou recharger.",
+    "resetSettings": "Réinitialiser",
+    "reloadApp": "Recharger"
+  },
+  "de": {
+    "errorTitle": "Etwas ist schiefgelaufen. Du kannst die Einstellungen zurücksetzen oder neu laden.",
+    "resetSettings": "Einstellungen zurücksetzen",
+    "reloadApp": "Neu laden"
+  },
+  "it": {
+    "errorTitle": "Qualcosa è andato storto. Puoi reimpostare le preferenze o ricaricare.",
+    "resetSettings": "Reimposta",
+    "reloadApp": "Ricarica"
+  },
+  "ru": {
+    "errorTitle": "Произошла ошибка. Можно сбросить настройки или перезагрузить страницу.",
+    "resetSettings": "Сбросить настройки",
+    "reloadApp": "Перезагрузить"
+  },
+  "tr": {
+    "errorTitle": "Bir sorun oluştu. Ayarları sıfırlayabilir veya yeniden yükleyebilirsiniz.",
+    "resetSettings": "Ayarları sıfırla",
+    "reloadApp": "Yeniden yükle"
+  },
+  "ar": {
+    "errorTitle": "حدث خطأ غير متوقع. يمكنك إعادة ضبط الإعدادات أو إعادة التحميل.",
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "reloadApp": "إعادة التحميل"
+  },
+  "hi": {
+    "errorTitle": "कुछ गड़बड़ हो गई। आप सेटिंग रीसेट कर सकते हैं या पेज फिर से लोड कर सकते हैं।",
+    "resetSettings": "सेटिंग रीसेट करें",
+    "reloadApp": "फिर लोड करें"
+  },
+  "bn": {
+    "errorTitle": "কিছু সমস্যা হয়েছে। আপনি সেটিংস রিসেট বা পুনরায় লোড করতে পারেন।",
+    "resetSettings": "সেটিংস রিসেট",
+    "reloadApp": "পুনরায় লোড"
+  },
+  "id": {
+    "errorTitle": "Terjadi kesalahan. Anda dapat mereset pengaturan atau memuat ulang.",
+    "resetSettings": "Reset pengaturan",
+    "reloadApp": "Muat ulang"
+  },
+  "vi": {
+    "errorTitle": "Đã xảy ra lỗi. Bạn có thể đặt lại cài đặt hoặc tải lại trang.",
+    "resetSettings": "Đặt lại cài đặt",
+    "reloadApp": "Tải lại"
+  },
+  "th": {
+    "errorTitle": "เกิดข้อผิดพลาด สามารถรีเซ็ตการตั้งค่าหรือโหลดใหม่ได้",
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "reloadApp": "โหลดใหม่"
+  }
+})) Object.assign(messages[code],labels);

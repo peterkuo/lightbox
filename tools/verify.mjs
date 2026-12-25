@@ -43,9 +43,25 @@ test('one portable file with same version and full license', () => {
   for (const [lang, t] of Object.entries(messages)) {
     assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
     assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang + ' moreAppsLabel');
-    for (const k of ['share', 'shareCopied', 'shareFallback']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+    for (const k of ['share', 'shareCopied', 'shareFallback', 'errorTitle', 'resetSettings', 'reloadApp']) assert.ok(t[k]?.trim(), lang + ' ' + k);
     for (const k of ['use', 'move', 'trace']) assert.match(t[k], /\*\*[^*]+\*\*/, lang + ' ' + k);
   }
+  const index = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  for (const prop of ['og:type', 'og:title', 'og:description', 'og:url', 'og:image']) {
+    assert.ok(index.includes('property="' + prop + '"'), 'Missing ' + prop);
+  }
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'Missing token ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /#shareToast\b[\s\S]*?position:\s*fixed/);
+  assert.match(app, /schemaVersion/);
+  assert.match(app, /unhandledrejection/);
+  assert.match(app, /event\.key === '\?'/);
+  assert.match(html, /id="recovery"/);
+  assert.match(html, /id="shareToast"/);
 });
 
 test('keyboard shortcuts trigger the download link', () => {

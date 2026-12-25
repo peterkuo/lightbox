@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#efeee9">
   <meta name="description" content="Turn a phone or tablet into a tracing lightbox. Use plain light or a local image, adjust brightness and lock for tracing. Works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lightbox">
+  <meta property="og:description" content="Turn a phone or tablet into a tracing lightbox. Use plain light or a local image, adjust brightness and lock for tracing. Works offline.">
   <title>Lightbox</title>
   <meta name="apple-mobile-web-app-title" content="Lightbox">
   <meta name="application-name" content="Lightbox">
@@ -21,9 +24,19 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 :root {
+  --bg: #efeee9;
+  --surface: #faf9f5;
+  --ink: #363732;
+  --ink-muted: #5b5c55;
+  --accent: #98600e;
+  --accent-warm: #e8ac3b;
+  --accent-glow: #ffcd68;
+  --line: #cac9c1;
+  --radius: 12px;
+  --tap-min: 44px;
   font: 16px/1.45 system-ui, sans-serif;
-  color: #363732;
-  background: #efeee9;
+  color: var(--ink);
+  background: var(--bg);
   --edge: clamp(10px, 2vmin, 22px);
   --foot: clamp(78px, 10vmin, 102px);
   --bottom: env(safe-area-inset-bottom, 0px);
@@ -36,17 +49,18 @@ button, .language {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: transparent;
   padding: 0;
   touch-action: manipulation;
+  transition: background-color .15s ease, border-color .15s ease;
 }
 svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 button:focus-visible, .language:focus-within, input:focus-visible, a:focus-visible, canvas:focus-visible {
-  outline: 3px solid #98600e;
+  outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
 @media (hover:hover) { button:hover, .language:hover { background-color: #0000000a; } }
@@ -79,8 +93,8 @@ header { gap: 4px; padding-inline-start: 6px; }
   user-select: text;
   -webkit-user-select: text;
 }
-#version { color: #5b5c55; font-size: inherit; }
-.byline { color: #706f67; font-size: inherit; }
+#version { color: var(--ink-muted); font-size: inherit; }
+.byline { color: var(--ink-muted); font-size: inherit; }
 .language { margin-inline-start: auto; gap: 7px; font-size: 14px; position: relative; padding: 0 10px; }
 .language svg { width: 20px; }
 select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
@@ -110,9 +124,10 @@ canvas:active { cursor: grabbing; }
   font-size: 15px;
   font-weight: 600;
   background: linear-gradient(#fff, #f7f6f2);
-  border: 1px solid #cac9c1;
+  border: 1px solid var(--line);
   border-radius: 15px;
   box-shadow: 0 2px 0 #c9c7be, 0 4px 7px #28220912;
+  transition: translate .1s ease, box-shadow .1s ease, background-color .15s ease;
 }
 .key:active { translate: 0 2px; box-shadow: none !important; }
 #lock {
@@ -121,7 +136,7 @@ canvas:active { cursor: grabbing; }
   border-color: #2f302d;
   box-shadow: inset 0 1px #ffffff20, 0 2px 0 #22231f, 0 4px 8px #28220925;
 }
-#lock:focus-visible { outline-color: #ffcd68; }
+#lock:focus-visible { outline-color: var(--accent-glow); }
 .dimmer { min-width: 0; flex: 1; gap: clamp(8px, 1.7vw, 18px); }
 .small { width: 16px; height: 16px; }
 output { font-size: 14px; font-variant-numeric: tabular-nums; width: 4.5ch; text-align: right; }
@@ -138,7 +153,7 @@ input {
   width: 100%;
   height: 100%;
   appearance: none;
-  background: linear-gradient(to right, #e8ac3b var(--fill, 100%), #cecec6 0) center/100% 6px no-repeat;
+  background: linear-gradient(to right, var(--accent-warm) var(--fill, 100%), #cecec6 0) center/100% 6px no-repeat;
   border: 0;
   border-radius: 8px;
   margin: 0;
@@ -154,16 +169,20 @@ input::-webkit-slider-thumb {
   box-shadow: inset 0 1px 2px white, 0 2px 4px #362f1940;
   background: linear-gradient(155deg, #fff 25%, #e9e7de);
 }
-input::-moz-range-thumb { width: 28px; height: 28px; background: white; border: 1px solid #bbb9ad; border-radius: 50%; }
-#edit, #notice, #unlock { position: fixed; }
+input:active::-webkit-slider-thumb { box-shadow: inset 0 1px 2px white, 0 0 0 4px #e8ac3b33, 0 2px 6px #362f1945; }
+input::-moz-range-thumb { width: 28px; height: 28px; background: white; border: 1px solid #bbb9ad; border-radius: 50%; box-shadow: 0 2px 4px #362f1938; }
+#edit, #notice, #unlock, #recovery { position: fixed; }
 #edit {
   bottom: calc(var(--foot) + var(--bottom) + 12px);
   left: 50%;
   transform: translateX(-50%);
-  background: #f8f7f2f5;
+  background: #f8f7f2eb;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   padding: 2px;
   border-radius: 16px;
-  box-shadow: 0 2px 14px #0002, 0 0 0 1px #0001;
+  border: 1px solid #00000014;
+  box-shadow: 0 4px 16px #0000001f, inset 0 1px 0 #ffffffc0;
 }
 #remove { margin-left: 7px; border-left: 1px solid #d9d8d1; border-radius: 0 14px 14px 0; }
 .locked, .locked body { touch-action: none; }
@@ -182,7 +201,7 @@ input::-moz-range-thumb { width: 28px; height: 28px; background: white; border: 
 }
 #unlock:focus-visible, #unlock:active { opacity: 1; }
 #unlock.holding { opacity: 1; animation: hold 1s linear forwards; }
-@keyframes hold { from { box-shadow: inset 0 0 #ffcd68; } to { box-shadow: inset 0 -44px #ffcd68; } }
+@keyframes hold { from { box-shadow: inset 0 0 var(--accent-glow); } to { box-shadow: inset 0 -44px var(--accent-glow); } }
 #notice {
   top: calc(var(--clear-top) + 62px);
   left: 50%;
@@ -193,44 +212,119 @@ input::-moz-range-thumb { width: 28px; height: 28px; background: white; border: 
   background: #30312df2;
   color: white;
   border-radius: 16px;
+  box-shadow: 0 8px 24px #1d1e1a2e;
   text-align: center;
   font-size: 15px;
   pointer-events: none;
 }
+#recovery {
+  inset-block-end: calc(var(--bottom) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 440px);
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid #98600e66;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px #1e1f1b33;
+  z-index: 40;
+  font-size: 14px;
+}
+#recovery p { margin: 0 0 10px; }
+.recovery-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.recovery-actions button {
+  flex: 1 1 8rem;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  font-weight: 600;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: #eeede7;
+}
+#recoveryReload { background: var(--ink); color: #fff; border-color: var(--ink); }
 dialog {
   padding: 0 24px 22px;
   border: none;
   border-radius: 22px;
-  background: #faf9f5;
+  background: var(--surface);
   color: inherit;
   width: min(92%, 440px);
   max-height: 85vh;
   max-height: 85dvh;
+  box-shadow: 0 18px 48px #1e1f1b38, 0 0 0 1px #00000010;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   user-select: text;
   -webkit-user-select: text;
 }
-dialog::backdrop { background: #21221e66; }
-form { position: sticky; top: 0; background: inherit; justify-content: space-between; padding-top: 10px; }
+dialog::backdrop { background: #21221e66; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+form { position: sticky; top: 0; z-index: 1; background: inherit; justify-content: space-between; padding: 12px 0 8px; border-bottom: 1px solid #deddd4; }
 h2 { margin: 0; font-size: 20px; }
 #close { font-size: 25px; margin-inline-end: -10px; }
-.share-bar { margin: 8px 0 14px; }
+.share-bar { margin: 14px 0; }
 #share {
   width: 100%;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--tap-min);
   padding: 10px 14px;
   font-weight: 600;
   background: #eeede7;
-  border: 1px solid #d2d1c8;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
-#shareStatus:not(:empty) { display: block; margin-top: 6px; font-size: .92em; color: #54554e; overflow-wrap: anywhere; }
-h3 { font-size: 15px; margin-bottom: 4px; }
+@media (hover:hover) { #share:hover { background: #e6e5de; border-color: #b5b3a8; } }
+#share:active { translate: 0 1px; }
+#shareStatus:not(:empty) { display: block; margin-top: 8px; font-size: .9em; color: var(--ink-muted); overflow-wrap: anywhere; }
+.share-url {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: text;
+}
+#shareToast {
+  position: fixed;
+  inset-block-end: max(20px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  width: max-content;
+  max-width: min(85vw, 24rem);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #30312df2;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 8px 24px #1d1e1a30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 20;
+}
+#shareToast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+h3 { font-size: 15px; margin: 18px 0 6px; }
 p { margin: 6px 0 16px; }
 a { color: #755118; text-underline-offset: .2em; }
-#offline { display: block; border-top: 1px solid #deddd4; padding: 16px 0 4px; }
+#offline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: var(--tap-min);
+  border-top: 1px solid #deddd4;
+  padding: 14px 0 6px;
+}
+#offline small { color: var(--ink-muted); }
 footer { color: #62635c; font-size: 14px; }
 #moreApps {
   display: flex;
@@ -300,6 +394,18 @@ pre { white-space: pre-wrap; }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  #unlock.holding {
+    animation: none !important;
+    box-shadow: inset 0 -44px var(--accent-glow);
+  }
+}
 </style>
 </head>
 <body>
@@ -362,7 +468,14 @@ pre { white-space: pre-wrap; }
   <button id="unlock" hidden data-label="hold">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
   </button>
-  <div id="notice" role="status" hidden></div>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <div id="recovery" role="alert" hidden>
+    <p id="recoveryText" data-text="errorTitle">Something went wrong. You can reset saved settings or reload.</p>
+    <div class="recovery-actions">
+      <button id="recoveryReset" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="recoveryReload" type="button" data-text="reloadApp">Reload</button>
+    </div>
+  </div>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
@@ -375,6 +488,7 @@ pre { white-space: pre-wrap; }
       </button>
       <span id="shareStatus" role="status"></span>
     </div>
+    <div id="shareToast" role="status" aria-live="polite"></div>
     <p data-text="use"></p>
     <p data-text="move"></p>
     <p data-text="trace"></p>
@@ -406,7 +520,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v013';
+const RELEASE = 'v014';
 </script>
 <script>
 'use strict';
@@ -1521,6 +1635,99 @@ for (const [code, labels] of Object.entries({
     "trace": "**ล็อก**ก่อนลอกลาย **กดแม่กุญแจค้าง 1 วินาที**เพื่อปลดล็อก ท่าทางของระบบยังทำงานอยู่ เปิดแอปไว้ด้านหน้า"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "errorTitle": "Something went wrong. You can reset saved settings or reload.",
+    "resetSettings": "Reset settings",
+    "reloadApp": "Reload"
+  },
+  "zh-TW": {
+    "errorTitle": "發生未預期的錯誤。你可以重設設定或重新載入。",
+    "resetSettings": "重設設定",
+    "reloadApp": "重新載入"
+  },
+  "zh-CN": {
+    "errorTitle": "发生意外错误。你可以重置设置或重新加载。",
+    "resetSettings": "重置设置",
+    "reloadApp": "重新加载"
+  },
+  "ja": {
+    "errorTitle": "予期しないエラーが発生しました。設定をリセットするか再読み込みできます。",
+    "resetSettings": "設定をリセット",
+    "reloadApp": "再読み込み"
+  },
+  "ko": {
+    "errorTitle": "예기치 않은 오류가 발생했습니다. 설정을 초기화하거나 다시 불러올 수 있습니다.",
+    "resetSettings": "설정 초기화",
+    "reloadApp": "다시 불러오기"
+  },
+  "es": {
+    "errorTitle": "Algo salió mal. Puedes restablecer los ajustes o recargar la página.",
+    "resetSettings": "Restablecer ajustes",
+    "reloadApp": "Recargar"
+  },
+  "pt": {
+    "errorTitle": "Algo deu errado. Você pode redefinir as configurações ou recarregar.",
+    "resetSettings": "Redefinir configurações",
+    "reloadApp": "Recarregar"
+  },
+  "fr": {
+    "errorTitle": "Une erreur est survenue. Vous pouvez réinitialiser les réglages ou recharger.",
+    "resetSettings": "Réinitialiser",
+    "reloadApp": "Recharger"
+  },
+  "de": {
+    "errorTitle": "Etwas ist schiefgelaufen. Du kannst die Einstellungen zurücksetzen oder neu laden.",
+    "resetSettings": "Einstellungen zurücksetzen",
+    "reloadApp": "Neu laden"
+  },
+  "it": {
+    "errorTitle": "Qualcosa è andato storto. Puoi reimpostare le preferenze o ricaricare.",
+    "resetSettings": "Reimposta",
+    "reloadApp": "Ricarica"
+  },
+  "ru": {
+    "errorTitle": "Произошла ошибка. Можно сбросить настройки или перезагрузить страницу.",
+    "resetSettings": "Сбросить настройки",
+    "reloadApp": "Перезагрузить"
+  },
+  "tr": {
+    "errorTitle": "Bir sorun oluştu. Ayarları sıfırlayabilir veya yeniden yükleyebilirsiniz.",
+    "resetSettings": "Ayarları sıfırla",
+    "reloadApp": "Yeniden yükle"
+  },
+  "ar": {
+    "errorTitle": "حدث خطأ غير متوقع. يمكنك إعادة ضبط الإعدادات أو إعادة التحميل.",
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "reloadApp": "إعادة التحميل"
+  },
+  "hi": {
+    "errorTitle": "कुछ गड़बड़ हो गई। आप सेटिंग रीसेट कर सकते हैं या पेज फिर से लोड कर सकते हैं।",
+    "resetSettings": "सेटिंग रीसेट करें",
+    "reloadApp": "फिर लोड करें"
+  },
+  "bn": {
+    "errorTitle": "কিছু সমস্যা হয়েছে। আপনি সেটিংস রিসেট বা পুনরায় লোড করতে পারেন।",
+    "resetSettings": "সেটিংস রিসেট",
+    "reloadApp": "পুনরায় লোড"
+  },
+  "id": {
+    "errorTitle": "Terjadi kesalahan. Anda dapat mereset pengaturan atau memuat ulang.",
+    "resetSettings": "Reset pengaturan",
+    "reloadApp": "Muat ulang"
+  },
+  "vi": {
+    "errorTitle": "Đã xảy ra lỗi. Bạn có thể đặt lại cài đặt hoặc tải lại trang.",
+    "resetSettings": "Đặt lại cài đặt",
+    "reloadApp": "Tải lại"
+  },
+  "th": {
+    "errorTitle": "เกิดข้อผิดพลาด สามารถรีเซ็ตการตั้งค่าหรือโหลดใหม่ได้",
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "reloadApp": "โหลดใหม่"
+  }
+})) Object.assign(messages[code],labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1562,6 +1769,7 @@ function updateInstallName(code) {
 
 const el = id => document.getElementById(id);
 const storageKey = 'webLightbox.language';
+const SCHEMA_VERSION = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const plate = el('plate');
@@ -1571,9 +1779,50 @@ const unlock = el('unlock');
 const expand = el('expand');
 const root = document.documentElement;
 const light = el('light');
+const recovery = el('recovery');
+function showRecovery() {
+  if (!recovery) return;
+  const text = el('recoveryText');
+  if (text && t?.errorTitle) text.textContent = t.errorTitle;
+  recovery.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (typeof event.message === 'string' && event.message.startsWith('ResizeObserver loop')) return;
+  showRecovery();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (event.reason?.name === 'AbortError') return;
+  showRecovery();
+});
+el('recoveryReset')?.addEventListener('click', () => {
+  try { localStorage.removeItem(storageKey); } catch {}
+  location.reload();
+});
+el('recoveryReload')?.addEventListener('click', () => location.reload());
+function readStoredLanguage() {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return null;
+    const direct = matchLanguage(raw);
+    if (direct) return direct;
+    if (raw.trim().startsWith('{')) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.schemaVersion === SCHEMA_VERSION && typeof parsed.language === 'string') {
+        return matchLanguage(parsed.language);
+      }
+    }
+  } catch {}
+  return null;
+}
+function writeStoredLanguage(value) {
+  try {
+    if (value) localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: SCHEMA_VERSION, language: value }));
+    else localStorage.removeItem(storageKey);
+  } catch {}
+}
 let t, locked = false;
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+choice ||= readStoredLanguage();
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -1611,10 +1860,7 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  writeStoredLanguage(choice);
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -1626,28 +1872,45 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
 const shareBtn = el('share');
 const shareStatus = el('shareStatus');
+const shareToast = el('shareToast');
 let shareDismiss;
-function showShareStatus(key, suffix = '') {
+function showShareToast(key) {
   clearTimeout(shareDismiss);
-  if (!shareStatus) return;
+  if (!shareToast) return;
   if (!key) {
-    delete shareStatus.dataset.text;
-    shareStatus.textContent = '';
+    shareToast.classList.remove('visible');
     return;
   }
-  if (suffix) {
-    delete shareStatus.dataset.text;
-    shareStatus.textContent = t[key] + ' ' + suffix;
-  } else {
-    shareStatus.dataset.text = key;
-    shareStatus.textContent = t[key];
-    shareDismiss = setTimeout(() => showShareStatus(''), 3500);
-  }
+  shareToast.dataset.text = key;
+  shareToast.textContent = t[key];
+  shareToast.classList.add('visible');
+  shareDismiss = setTimeout(() => shareToast.classList.remove('visible'), 1800);
 }
+function showShareFallback(url) {
+  if (!shareStatus) return;
+  shareStatus.replaceChildren();
+  const label = document.createElement('span');
+  label.dataset.text = 'shareFallback';
+  label.textContent = t.shareFallback;
+  const field = document.createElement('input');
+  field.type = 'text';
+  field.readOnly = true;
+  field.className = 'share-url';
+  field.dir = 'ltr';
+  field.value = url;
+  field.setAttribute('aria-label', t.shareFallback);
+  field.onclick = () => field.select();
+  shareStatus.append(label, field);
+}
+dialog.addEventListener('close', () => {
+  showShareToast('');
+  if (shareStatus) shareStatus.replaceChildren();
+});
 if (shareBtn) {
   shareBtn.onclick = async () => {
     const code = choice || detectLanguage(navigator.languages, navigator.language);
     const url = 'https://peterkuo.github.io/lightbox/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+    if (shareStatus) shareStatus.replaceChildren();
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: homeNames[code], url });
@@ -1658,9 +1921,9 @@ if (shareBtn) {
     }
     try {
       await navigator.clipboard.writeText(url);
-      showShareStatus('shareCopied');
+      showShareToast('shareCopied');
     } catch {
-      showShareStatus('shareFallback', url);
+      showShareFallback(url);
     }
   };
 }
@@ -1772,7 +2035,9 @@ el('file').onchange = async event => {
     const buffer = picture.cloneNode(false);
     buffer.width = Math.max(1, Math.round(image.naturalWidth * ratio));
     buffer.height = Math.max(1, Math.round(image.naturalHeight * ratio));
-    buffer.getContext('2d').drawImage(image, 0, 0, buffer.width, buffer.height);
+    const ctx = buffer.getContext('2d');
+    if (!ctx) throw Error();
+    ctx.drawImage(image, 0, 0, buffer.width, buffer.height);
     picture.replaceWith(buffer);
     picture.width = 0;
     picture = buffer;
@@ -1878,7 +2143,17 @@ unlock.onclick = event => {
 };
 window.addEventListener('blur', cancelHold);
 document.addEventListener('keydown', event => {
-  if (locked && event.key === 'Escape') setLock(false);
+  if (locked && event.key === 'Escape') {
+    setLock(false);
+    return;
+  }
+  if (locked || dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+  const tag = event.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
+  if (event.key === '?') {
+    event.preventDefault();
+    dialog.showModal();
+  }
 });
 </script>
 </body>

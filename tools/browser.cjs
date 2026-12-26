@@ -75,6 +75,8 @@ async function run(browser) {
   await p.tap('#more');
   assert.ok((await rect()).width > initial.width);
   await p.tap('#rotate');
+  assert.ok((await rect()).width > initial.width);
+  await p.tap('#fit');
   assert.ok(Math.abs((await rect()).width - initial.width) < .1);
   await p.setInputFiles('#file',{ name:'bad.png', mimeType:'image/png', buffer:Buffer.from('invalid') });
   await p.waitForSelector('#notice');
@@ -120,6 +122,10 @@ async function run(browser) {
   }
   console.log('3 downloads identical');
   await p.click('#close');
+  await p.tap('#remove');
+  assert.ok(await p.isHidden('#picture'));
+  await p.click('.notice-action');
+  assert.ok(await p.isVisible('#picture'));
   await p.tap('#remove');
   assert.ok(await p.isHidden('#picture'));
   await context.setOffline(true);

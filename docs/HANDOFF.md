@@ -1,5 +1,12 @@
 # lightbox 接手紀錄
 
+## v015 依 REVIEW.md 完成 Top 3 體驗修繕與防誤觸（2026-12-26）
+
+- **`#remove` 4 秒 Undo 防誤觸復原（R099）**：點擊 `#edit` 內的 `#remove` 時保留原畫布快照與 `view` 狀態 4 秒，於 `#notice` 呈現「已移除底圖」與 ≥ 44px 高對比琥珀「復原」鈕（`.notice-action`）；逾時、載入新圖或鎖定時自動歸零釋放記憶體。`#remove` 與 `#fit` 左間距由 `7px` 拉大至 `14px` 並加上淡紅警示 hover/active 色。
+- **桌面拖放開圖、旋轉保留縮放與方向鍵微調**：為未鎖定的 `#plate` 補上 Drag & Drop 載圖（含虛線琥珀框 `.dropping` 視覺回饋，複用 `loadImageFile` 解碼與 4096px 記憶體上限）；修正 `#rotate` 不再呼叫 `fit()` 洗掉縮放比（保留 `view.zoom` 並將 `(view.x, view.y)` 順時針旋轉 90° 後 `draw()`）；新增雙擊畫布重置置中；方向鍵微調提升至全域監聽（避開輸入元件），點擊編輯鈕後不再失焦失效；滑桿刻度 `.track::before` 改為 `calc(100% / 18)` 精準對齊每 5% 亮度。
+- **「？」說明彈窗階層減法與 `#fit` 圖示重繪**：`#fit` 改為圓角畫框＋中央十字準心圖示以區別 `#expand` 全螢幕；`<dialog>` 第一層精簡為分享、教學、離線下載與安裝指引，將 `#update`、`browserUpdates`、`#updateStatus`、白話線上瀏覽計數（移除 `site.js` 顯示的 `GoatCounter` 技術字眼）與 `<details id="versions">` 收斂進單一折疊 `<details id="aboutDetails">`；補齊 18 語系 `cleared`/`undo`/`aboutSection` 鍵值。
+- **驗證結果**：`node tools/offline.mjs` 重建 `v015` 單檔；`node --test tools/verify.mjs` **14/14 PASS**；`stability-lint lightbox` **0 error(s), 0 warn(s)**；`stability-smoke lightbox` **5/5 gates PASS**。
+
 ## v014 R2 規範升級、防禦性穩健化、UI 打磨與 CI（2026-12-25）
 
 - **四層知識庫**：將 [KNOWLEDGE.md](KNOWLEDGE.md) 升級為 `webapp-kit` `d6540e5` 最新四層結構（保留既有憲法原則、補入給人看的技術真相與決策依據，精簡 ≤ 150 行）。

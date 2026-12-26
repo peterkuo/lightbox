@@ -1203,3 +1203,96 @@ for (const [code, labels] of Object.entries({
     "reloadApp": "โหลดใหม่"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "cleared": "Image cleared.",
+    "undo": "Undo",
+    "aboutSection": "About, updates & versions"
+  },
+  "zh-TW": {
+    "cleared": "已移除底圖。",
+    "undo": "復原",
+    "aboutSection": "關於、更新與版本"
+  },
+  "zh-CN": {
+    "cleared": "已移除底图。",
+    "undo": "撤销",
+    "aboutSection": "关于、更新与版本"
+  },
+  "ja": {
+    "cleared": "画像を消去しました。",
+    "undo": "元に戻す",
+    "aboutSection": "概要・更新・バージョン"
+  },
+  "ko": {
+    "cleared": "이미지를 지웠습니다.",
+    "undo": "실행 취소",
+    "aboutSection": "정보, 업데이트 및 버전"
+  },
+  "es": {
+    "cleared": "Imagen eliminada.",
+    "undo": "Deshacer",
+    "aboutSection": "Acerca de, actualizaciones y versiones"
+  },
+  "pt": {
+    "cleared": "Imagem removida.",
+    "undo": "Desfazer",
+    "aboutSection": "Sobre, atualizações e versões"
+  },
+  "fr": {
+    "cleared": "Image effacée.",
+    "undo": "Annuler",
+    "aboutSection": "À propos, mises à jour et versions"
+  },
+  "de": {
+    "cleared": "Bild entfernt.",
+    "undo": "Rückgängig",
+    "aboutSection": "Info, Updates & Versionen"
+  },
+  "it": {
+    "cleared": "Immagine rimossa.",
+    "undo": "Annulla",
+    "aboutSection": "Info, aggiornamenti e versioni"
+  },
+  "ru": {
+    "cleared": "Изображение удалено.",
+    "undo": "Отменить",
+    "aboutSection": "О приложении, обновления и версии"
+  },
+  "tr": {
+    "cleared": "Görsel temizlendi.",
+    "undo": "Geri al",
+    "aboutSection": "Hakkında, güncellemeler ve sürümler"
+  },
+  "ar": {
+    "cleared": "تمت إزالة الصورة.",
+    "undo": "تراجع",
+    "aboutSection": "حول التطبيق والتحديثات والإصدارات"
+  },
+  "hi": {
+    "cleared": "चित्र हटाया गया।",
+    "undo": "पूर्ववत करें",
+    "aboutSection": "परिचय, अपडेट और संस्करण"
+  },
+  "bn": {
+    "cleared": "ছবি সরানো হয়েছে।",
+    "undo": "পূর্বাবস্থায় ফেরান",
+    "aboutSection": "পরিচিতি, আপডেট ও সংস্করণ"
+  },
+  "id": {
+    "cleared": "Gambar dihapus.",
+    "undo": "Urungkan",
+    "aboutSection": "Tentang, pembaruan & versi"
+  },
+  "vi": {
+    "cleared": "Đã xóa ảnh.",
+    "undo": "Hoàn tác",
+    "aboutSection": "Giới thiệu, cập nhật & phiên bản"
+  },
+  "th": {
+    "cleared": "ล้างภาพแล้ว",
+    "undo": "เลิกทำ",
+    "aboutSection": "เกี่ยวกับ การอัปเดต และเวอร์ชัน"
+  }
+})) Object.assign(messages[code],labels);

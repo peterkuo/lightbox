@@ -43,7 +43,7 @@ test('one portable file with same version and full license', () => {
   for (const [lang, t] of Object.entries(messages)) {
     assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
     assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang + ' moreAppsLabel');
-    for (const k of ['share', 'shareCopied', 'shareFallback', 'errorTitle', 'resetSettings', 'reloadApp']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+    for (const k of ['share', 'shareCopied', 'shareFallback', 'errorTitle', 'resetSettings', 'reloadApp', 'cleared', 'undo', 'aboutSection']) assert.ok(t[k]?.trim(), lang + ' ' + k);
     for (const k of ['use', 'move', 'trace']) assert.match(t[k], /\*\*[^*]+\*\*/, lang + ' ' + k);
   }
   const index = read('index.html');

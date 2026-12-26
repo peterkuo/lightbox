@@ -162,12 +162,35 @@ if (shareBtn) {
 }
 translate();
 
-let dismiss;
-function notify(message) {
+let dismiss, expireCallback;
+function notify(message, options = {}) {
   clearTimeout(dismiss);
-  el('notice').hidden = !message;
-  el('notice').textContent = message;
-  if (message) dismiss = setTimeout(() => notify(''), 3500);
+  const prevExpire = expireCallback;
+  expireCallback = null;
+  if (prevExpire && !options.skipPrevExpire) prevExpire();
+  const box = el('notice');
+  box.hidden = !message;
+  box.classList.toggle('has-action', Boolean(message && options.actionLabel && options.onAction));
+  box.replaceChildren();
+  if (!message) return;
+  const label = document.createElement('span');
+  label.textContent = message;
+  box.append(label);
+  if (options.actionLabel && options.onAction) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'notice-action';
+    btn.textContent = options.actionLabel;
+    btn.onclick = () => {
+      const action = options.onAction;
+      expireCallback = null;
+      notify('', { skipPrevExpire: true });
+      action();
+    };
+    box.append(btn);
+  }
+  expireCallback = options.onExpire || null;
+  dismiss = setTimeout(() => notify(''), options.duration ?? 3500);
 }
 function dim() {
   const value = light.valueAsNumber;
@@ -228,32 +251,68 @@ function zoom(factor, x = 0, y = 0) {
 }
 new ResizeObserver(draw).observe(plate);
 el('fit').onclick = fit;
-el('rotate').onclick = () => { view.turn = (view.turn + 1) % 4; fit(); };
-el('more').onclick = () => zoom(1.2);
-el('less').onclick = () => zoom(1 / 1.2);
-plate.onkeydown = event => {
-  if (locked) return;
-  const delta = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] }[event.key];
-  if (!delta) return;
-  event.preventDefault();
-  view.x += delta[0] * (event.shiftKey ? 10 : 1);
-  view.y += delta[1] * (event.shiftKey ? 10 : 1);
+el('rotate').onclick = () => {
+  view.turn = (view.turn + 1) % 4;
+  const nextX = -view.y;
+  const nextY = view.x;
+  view.x = nextX;
+  view.y = nextY;
   draw();
 };
+el('more').onclick = () => zoom(1.2);
+el('less').onclick = () => zoom(1 / 1.2);
+plate.ondblclick = () => { if (!locked && !picture.hidden) fit(); };
 
 let revision = 0;
-el('remove').onclick = () => {
+let removedSnapshot = null;
+function clearRemovedSnapshot() {
+  if (!removedSnapshot) return;
+  removedSnapshot.canvas.width = removedSnapshot.canvas.height = 0;
+  removedSnapshot = null;
+}
+function restoreRemoved() {
+  if (locked || !removedSnapshot) return;
+  const snap = removedSnapshot;
+  removedSnapshot = null;
   revision++;
+  picture.replaceWith(snap.canvas);
+  picture = snap.canvas;
+  Object.assign(view, snap.view);
+  picture.hidden = el('edit').hidden = false;
+  points.clear();
+  draw();
+  picture.focus({ preventScroll: true });
+}
+el('remove').onclick = () => {
+  if (picture.hidden) return;
+  revision++;
+  clearRemovedSnapshot();
+  const hadImage = picture.width > 0 && picture.height > 0;
+  if (hadImage) {
+    const savedCanvas = picture;
+    const fresh = picture.cloneNode(false);
+    fresh.width = fresh.height = 0;
+    savedCanvas.replaceWith(fresh);
+    picture = fresh;
+    removedSnapshot = { canvas: savedCanvas, view: { ...view } };
+  } else {
+    picture.width = picture.height = 0;
+  }
   picture.hidden = el('edit').hidden = true;
-  picture.width = picture.height = 0;
   points.clear();
   el('choose').focus();
+  if (hadImage) {
+    notify(t.cleared, {
+      duration: 4000,
+      actionLabel: t.undo,
+      onAction: restoreRemoved,
+      onExpire: clearRemovedSnapshot
+    });
+  }
 };
 el('choose').onclick = () => el('file').click();
-el('file').onchange = async event => {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
+async function loadImageFile(file) {
+  if (!file || locked) return;
   const request = ++revision;
   const url = URL.createObjectURL(file);
   try {
@@ -271,6 +330,7 @@ el('file').onchange = async event => {
     const ctx = buffer.getContext('2d');
     if (!ctx) throw Error();
     ctx.drawImage(image, 0, 0, buffer.width, buffer.height);
+    clearRemovedSnapshot();
     picture.replaceWith(buffer);
     picture.width = 0;
     picture = buffer;
@@ -282,7 +342,44 @@ el('file').onchange = async event => {
   } catch {
     if (request === revision && !locked) notify(t.invalid);
   } finally { URL.revokeObjectURL(url); }
+}
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  await loadImageFile(file);
 };
+let dragDepth = 0;
+const hasFiles = event => Array.from(event.dataTransfer?.types || []).includes('Files');
+window.addEventListener('dragover', event => {
+  if (hasFiles(event)) event.preventDefault();
+});
+window.addEventListener('drop', event => {
+  if (hasFiles(event)) event.preventDefault();
+});
+plate.addEventListener('dragenter', event => {
+  if (locked || dialog.open || !hasFiles(event)) return;
+  event.preventDefault();
+  dragDepth++;
+  plate.classList.add('dropping');
+});
+plate.addEventListener('dragover', event => {
+  if (locked || dialog.open || !hasFiles(event)) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+  plate.classList.add('dropping');
+});
+plate.addEventListener('dragleave', () => {
+  if (dragDepth > 0) dragDepth--;
+  if (dragDepth === 0) plate.classList.remove('dropping');
+});
+plate.addEventListener('drop', event => {
+  dragDepth = 0;
+  plate.classList.remove('dropping');
+  if (locked || dialog.open) return;
+  event.preventDefault();
+  const file = event.dataTransfer?.files?.[0];
+  if (file) loadImageFile(file);
+});
 
 function gesture() {
   const [a, b = a] = points.values();
@@ -340,6 +437,8 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', keepAwake);
 function setLock(next) {
   cancelHold();
+  dragDepth = 0;
+  plate.classList.remove('dropping');
   locked = next;
   revision++;
   points.clear();
@@ -386,5 +485,14 @@ document.addEventListener('keydown', event => {
   if (event.key === '?') {
     event.preventDefault();
     dialog.showModal();
+    return;
+  }
+  const delta = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] }[event.key];
+  if (delta && !picture.hidden) {
+    event.preventDefault();
+    const step = event.shiftKey ? 10 : 1;
+    view.x += delta[0] * step;
+    view.y += delta[1] * step;
+    draw();
   }
 });

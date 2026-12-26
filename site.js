@@ -115,7 +115,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     note.style.overflowWrap = 'anywhere';
     function translate() {
       const lang = document.documentElement.lang.replace(/^zh-Hant.*$/, 'zh-TW').replace(/^zh-Hans.*$/, 'zh-CN');
-      note.textContent = (labels[lang] || labels.en) + ' · GoatCounter';
+      note.textContent = labels[lang] || labels.en;
     }
     translate();
     status.after(note);
